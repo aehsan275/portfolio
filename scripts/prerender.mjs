@@ -31,6 +31,11 @@ try {
         /(<meta\s+property="og:description"\s+content=")[^"]*/,
         `$1${escape(metadata.description)}`,
       )
+      .replace(/(<meta\s+name="twitter:title"\s+content=")[^"]*/, `$1${escape(metadata.title)}`)
+      .replace(
+        /(<meta\s+name="twitter:description"\s+content=")[^"]*/,
+        `$1${escape(metadata.description)}`,
+      )
       .replace(/(<meta property="og:url" content=")[^"]*/, `$1${escape(metadata.url)}`)
       .replace(/(<link rel="canonical" href=")[^"]*/, `$1${escape(metadata.url)}`)
       .replace(
@@ -51,7 +56,10 @@ try {
     await fs.mkdir(path.dirname(output), { recursive: true });
     await fs.writeFile(output, html);
   }
-  const urls = pagePaths.map((route) => `  <url><loc>${siteUrl}${route}</loc></url>`).join('\n');
+  const lastmod = new Date().toISOString().slice(0, 10);
+  const urls = pagePaths
+    .map((route) => `  <url><loc>${siteUrl}${route}</loc><lastmod>${lastmod}</lastmod></url>`)
+    .join('\n');
   await fs.writeFile(
     'dist/sitemap.xml',
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,

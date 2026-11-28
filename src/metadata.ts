@@ -69,6 +69,13 @@ export function pageStructuredData(path: string) {
         url: `${siteUrl}/`,
         description:
           'Computer science student at the University of Waterloo with software engineering internship experience at NexaQuanta.',
+        jobTitle: 'Computer science student',
+        knowsAbout: [
+          'software engineering',
+          'AI agents',
+          'retrieval-augmented generation',
+          'machine learning',
+        ],
         affiliation: {
           '@type': 'CollegeOrUniversity',
           name: 'University of Waterloo',
@@ -80,6 +87,7 @@ export function pageStructuredData(path: string) {
         '@type': 'WebSite',
         '@id': websiteId,
         name: profile.name,
+        alternateName: 'Abdullah Ehsan portfolio',
         url: `${siteUrl}/`,
         inLanguage: 'en',
         publisher: { '@id': personId },
