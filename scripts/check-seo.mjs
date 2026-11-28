@@ -1,0 +1,28 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+const siteUrl = 'https://abdullahehsan.vercel.app';
+const read = (file) => fs.readFileSync(path.join('dist', file), 'utf8');
+const homepage = read('index.html');
+const notFound = read('404.html');
+const sitemap = read('sitemap.xml');
+
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+assert(homepage.includes('<title>Abdullah Ehsan'), 'homepage title is missing');
+assert(homepage.includes(`rel="canonical" href="${siteUrl}/"`), 'homepage canonical is missing');
+assert(homepage.includes('name="robots" content="index, follow'), 'homepage robots directive is missing');
+assert(homepage.includes('rel="sitemap"'), 'sitemap discovery link is missing');
+assert(homepage.includes('"@type":"Person"'), 'Person structured data is missing');
+assert(homepage.includes('"@type":"ProfilePage"'), 'ProfilePage structured data is missing');
+assert(notFound.includes('name="robots" content="noindex"'), '404 noindex directive is missing');
+
+const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+assert(urls.length > 0, 'sitemap contains no URLs');
+assert(new Set(urls).size === urls.length, 'sitemap contains duplicate URLs');
+assert(urls.every((url) => url.startsWith(siteUrl)), 'sitemap contains an external URL');
+assert(sitemap.includes('<lastmod>'), 'sitemap lastmod is missing');
+
+console.log(`SEO checks passed for ${urls.length} canonical URLs.`);
