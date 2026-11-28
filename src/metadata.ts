@@ -67,6 +67,7 @@ export function pageStructuredData(path: string) {
         familyName: 'Ehsan',
         alternateName: ['Abdullah', 'عبداللہ'],
         url: `${siteUrl}/`,
+        image: `${siteUrl}/social-preview.png`,
         description:
           'Computer science student at the University of Waterloo with software engineering internship experience at NexaQuanta.',
         jobTitle: 'Computer science student',
@@ -89,6 +90,7 @@ export function pageStructuredData(path: string) {
         name: profile.name,
         alternateName: 'Abdullah Ehsan portfolio',
         url: `${siteUrl}/`,
+        image: `${siteUrl}/social-preview.png`,
         inLanguage: 'en',
         publisher: { '@id': personId },
       },
