@@ -44,8 +44,8 @@ try {
           `${start}${JSON.stringify(pageStructuredData(route)).replaceAll('<', '\\u003c')}${end}`,
       )
       .replace(
-        '</head>',
-        `${route === '/404' ? '<meta name="robots" content="noindex" />' : ''}</head>`,
+        /<meta name="robots" content="[^"]*"\s*\/>/,
+        `<meta name="robots" content="${route === '/404' ? 'noindex' : 'index, follow, max-image-preview:large'}" />`,
       );
     const output =
       route === '/'
