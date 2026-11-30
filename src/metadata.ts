@@ -9,6 +9,26 @@ export const pagePaths = [
   ...thoughts.map((post) => `/thoughts/${post.id}`),
 ];
 
+function collectImagePaths(value: unknown, paths = new Set<string>()) {
+  if (Array.isArray(value)) {
+    value.forEach((item) => collectImagePaths(item, paths));
+  } else if (typeof value === 'object' && value !== null) {
+    Object.entries(value).forEach(([key, child]) => {
+      if (key === 'image' && typeof child === 'string' && child.startsWith('/')) {
+        paths.add(child);
+      }
+      collectImagePaths(child, paths);
+    });
+  }
+  return [...paths];
+}
+
+export function pageImagePaths(path: string) {
+  if (path === '/') return collectImagePaths(localProjects);
+  const detail = localProjects.find((project) => path === `/projects/${project.id}`);
+  return detail ? collectImagePaths(detail) : [];
+}
+
 export function pageMetadata(path: string) {
   const detail = [...localProjects, ...thoughts].find(
     (item) => path === `/projects/${item.id}` || path === `/thoughts/${item.id}`,

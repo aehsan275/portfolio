@@ -29,6 +29,8 @@ assert(urls.length > 0, 'sitemap contains no URLs');
 assert(new Set(urls).size === urls.length, 'sitemap contains duplicate URLs');
 assert(urls.every((url) => url.startsWith(siteUrl)), 'sitemap contains an external URL');
 assert(sitemap.includes('<lastmod>'), 'sitemap lastmod is missing');
+assert(sitemap.includes('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'), 'image sitemap namespace is missing');
+assert((sitemap.match(/<image:image>/g) ?? []).length > 0, 'sitemap contains no image entries');
 assert(feed.includes('<feed xmlns="http://www.w3.org/2005/Atom">'), 'Atom feed root is missing');
 assert((feed.match(/<entry>/g) ?? []).length > 0, 'Atom feed contains no entries');
 assert((feed.match(/<id>https:\/\/abdullahehsan\.vercel\.app\/thoughts\//g) ?? []).length === 3, 'Atom feed entry URLs are incomplete');

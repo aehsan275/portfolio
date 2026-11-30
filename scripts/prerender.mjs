@@ -7,7 +7,7 @@ import { createServer } from 'vite';
 const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
 try {
   const { default: App } = await vite.ssrLoadModule('/src/App.tsx');
-  const { pagePaths, pageMetadata, pageStructuredData, siteUrl, thoughts } =
+  const { pagePaths, pageMetadata, pageStructuredData, pageImagePaths, siteUrl, thoughts } =
     await vite.ssrLoadModule('/src/metadata.ts');
   const template = await fs.readFile('dist/index.html', 'utf8');
   const escape = (value) =>
@@ -59,11 +59,16 @@ try {
   }
   const lastmod = new Date().toISOString().slice(0, 10);
   const urls = pagePaths
-    .map((route) => `  <url><loc>${siteUrl}${route}</loc><lastmod>${lastmod}</lastmod></url>`)
+    .map((route) => {
+      const images = pageImagePaths(route)
+        .map((image) => `    <image:image><image:loc>${siteUrl}${image}</image:loc></image:image>`)
+        .join('\n');
+      return `  <url>\n    <loc>${siteUrl}${route}</loc>\n${images ? `${images}\n` : ''}    <lastmod>${lastmod}</lastmod>\n  </url>`;
+    })
     .join('\n');
   await fs.writeFile(
     'dist/sitemap.xml',
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls}\n</urlset>\n`,
   );
   await fs.writeFile(
     'dist/robots.txt',
