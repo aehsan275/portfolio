@@ -26,8 +26,11 @@ assert(!notFound.includes('rel="canonical"'), '404 should not declare a canonica
 const essay = read('thoughts/why-success-feels-average/index.html');
 assert(essay.includes('property="og:type" content="article"'), 'essay Open Graph type is missing');
 assert(essay.includes('"@type":"BlogPosting"') && essay.includes('"image":"https://abdullahehsan.vercel.app/social-preview.png"'), 'essay article image structured data is missing');
-assert(read('projects/mm-kinetics/index.html').includes('<title>MM Kinetics | Abdullah Ehsan</title>'), 'MM Kinetics metadata title is missing');
-assert(read('projects/scrabble-solver/index.html').includes('<title>Scrabble Solver | Abdullah Ehsan</title>'), 'Scrabble Solver metadata title is missing');
+const kinetics = read('projects/mm-kinetics/index.html');
+const scrabble = read('projects/scrabble-solver/index.html');
+assert(kinetics.includes('<title>MM Kinetics | Abdullah Ehsan</title>'), 'MM Kinetics metadata title is missing');
+assert(scrabble.includes('<title>Scrabble Solver | Abdullah Ehsan</title>'), 'Scrabble Solver metadata title is missing');
+assert(kinetics.includes('"image":"https://abdullahehsan.vercel.app/projects/mmkinetics/figure-1.png"'), 'project image structured data is missing');
 
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 assert(urls.length > 0, 'sitemap contains no URLs');

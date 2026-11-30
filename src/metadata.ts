@@ -132,6 +132,9 @@ export function pageStructuredData(path: string) {
         description: metadata.description,
         inLanguage: 'en',
         isPartOf: { '@id': websiteId },
+        ...(path.startsWith('/projects/') && pageImagePaths(path)[0]
+          ? { image: `${siteUrl}${pageImagePaths(path)[0]}` }
+          : {}),
         ...(path === '/'
           ? { mainEntity: { '@id': personId } }
           : { about: { '@id': personId }, breadcrumb: { '@id': `${metadata.url}#breadcrumb` } }),
