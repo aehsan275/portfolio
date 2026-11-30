@@ -23,6 +23,7 @@ assert(homepage.includes('"@type":"ProfilePage"'), 'ProfilePage structured data 
 assert(notFound.includes('name="robots" content="noindex"'), '404 noindex directive is missing');
 const essay = read('thoughts/why-success-feels-average/index.html');
 assert(essay.includes('property="og:type" content="article"'), 'essay Open Graph type is missing');
+assert(essay.includes('"@type":"BlogPosting"') && essay.includes('"image":"https://abdullahehsan.vercel.app/social-preview.png"'), 'essay article image structured data is missing');
 
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 assert(urls.length > 0, 'sitemap contains no URLs');

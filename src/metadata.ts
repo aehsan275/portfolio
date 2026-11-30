@@ -149,6 +149,8 @@ export function pageStructuredData(path: string) {
               headline: post.title,
               description: post.summary,
               url: metadata.url,
+              image: `${siteUrl}/social-preview.png`,
+              articleSection: 'Thoughts',
               author: { '@id': personId },
               mainEntityOfPage: { '@id': `${metadata.url}#webpage` },
               inLanguage: 'en',
