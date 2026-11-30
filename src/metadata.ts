@@ -40,9 +40,13 @@ export function pageMetadata(path: string) {
         'Abdullah Ehsan studies computer science at the University of Waterloo. Explore his software projects, work on AI agents and retrieval systems, and personal essays.',
     },
   };
+  const metadataLabels: Record<string, string> = {
+    '/projects/mm-kinetics': 'MM Kinetics',
+    '/projects/scrabble-solver': 'Scrabble Solver',
+  };
   const page = detail
     ? {
-        title: `${detail.title} | Abdullah Ehsan`,
+        title: `${metadataLabels[path] ?? detail.title} | Abdullah Ehsan`,
         description: `${detail.summary} ${path.startsWith('/projects/') ? 'A software project' : 'An essay'} by Abdullah Ehsan, University of Waterloo computer science student.`,
       }
     : (pages[path] ?? { title: 'page not found · abdullah ehsan', description: 'page not found.' });
