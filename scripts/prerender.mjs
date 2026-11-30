@@ -91,12 +91,12 @@ try {
   const entries = thoughts
     .map((post) => {
       const url = `${siteUrl}/thoughts/${post.id}`;
-      return `  <entry>\n    <id>${url}</id>\n    <title>${escapeXml(post.title)}</title>\n    <link href="${url}" />\n    <updated>${updated}</updated>\n    <summary>${escapeXml(post.summary)}</summary>\n  </entry>`;
+      return `  <entry>\n    <id>${url}</id>\n    <title>${escapeXml(post.title)}</title>\n    <link href="${url}" />\n    <updated>${updated}</updated>\n    <author><name>Abdullah Ehsan</name><uri>${siteUrl}/</uri></author>\n    <category term="Thoughts" />\n    <summary>${escapeXml(post.summary)}</summary>\n  </entry>`;
     })
     .join('\n');
   await fs.writeFile(
     'dist/feed.xml',
-    `<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">\n  <id>${siteUrl}/feed.xml</id>\n  <title>Abdullah Ehsan essays</title>\n  <link href="${siteUrl}/feed.xml" rel="self" />\n  <link href="${siteUrl}/" />\n  <updated>${updated}</updated>\n${entries}\n</feed>\n`,
+    `<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">\n  <id>${siteUrl}/feed.xml</id>\n  <title>Abdullah Ehsan essays</title>\n  <link href="${siteUrl}/feed.xml" rel="self" />\n  <link href="${siteUrl}/" />\n  <updated>${updated}</updated>\n  <author><name>Abdullah Ehsan</name><uri>${siteUrl}/</uri></author>\n${entries}\n</feed>\n`,
   );
 } finally {
   await vite.close();

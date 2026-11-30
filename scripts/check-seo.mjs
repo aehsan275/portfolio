@@ -36,6 +36,8 @@ assert((sitemap.match(/<image:image>/g) ?? []).length > 0, 'sitemap contains no 
 assert(feed.includes('<feed xmlns="http://www.w3.org/2005/Atom">'), 'Atom feed root is missing');
 assert((feed.match(/<entry>/g) ?? []).length > 0, 'Atom feed contains no entries');
 assert((feed.match(/<id>https:\/\/abdullahehsan\.vercel\.app\/thoughts\//g) ?? []).length === 3, 'Atom feed entry URLs are incomplete');
+assert(feed.includes('<author><name>Abdullah Ehsan</name><uri>https://abdullahehsan.vercel.app/</uri></author>'), 'Atom feed author metadata is missing');
+assert((feed.match(/<category term="Thoughts" \/>/g) ?? []).length === 3, 'Atom feed entry categories are incomplete');
 
 for (const url of urls) {
   const route = new URL(url).pathname;
