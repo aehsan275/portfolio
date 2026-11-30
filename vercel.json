@@ -25,5 +25,11 @@
     { "source": "/experience", "destination": "/" },
     { "source": "/projects", "destination": "/" },
     { "source": "/thoughts", "destination": "/" }
+  ],
+  "headers": [
+    {
+      "source": "/feed.xml",
+      "headers": [{ "key": "Content-Type", "value": "application/atom+xml; charset=utf-8" }]
+    }
   ]
 }
