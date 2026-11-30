@@ -48,6 +48,12 @@ try {
         /<meta name="robots" content="[^"]*"\s*\/>/,
         `<meta name="robots" content="${route === '/404' ? 'noindex' : 'index, follow, max-image-preview:large'}" />`,
       );
+    const renderedHtml =
+      route === '/404'
+        ? html
+            .replace(/\s*<meta property="og:url" content="[^"]*"\s*\/?>/, '')
+            .replace(/\s*<link rel="canonical" href="[^"]*"\s*\/?>/, '')
+        : html;
     const output =
       route === '/'
         ? 'dist/index.html'
@@ -55,7 +61,7 @@ try {
           ? 'dist/404.html'
           : path.join('dist', route.slice(1), 'index.html');
     await fs.mkdir(path.dirname(output), { recursive: true });
-    await fs.writeFile(output, html);
+    await fs.writeFile(output, renderedHtml);
   }
   const lastmod = new Date().toISOString().slice(0, 10);
   const urls = pagePaths

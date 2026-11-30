@@ -21,6 +21,7 @@ assert(homepage.includes('type="application/atom+xml"'), 'Atom feed discovery li
 assert(homepage.includes('"@type":"Person"'), 'Person structured data is missing');
 assert(homepage.includes('"@type":"ProfilePage"'), 'ProfilePage structured data is missing');
 assert(notFound.includes('name="robots" content="noindex"'), '404 noindex directive is missing');
+assert(!notFound.includes('rel="canonical"'), '404 should not declare a canonical URL');
 const essay = read('thoughts/why-success-feels-average/index.html');
 assert(essay.includes('property="og:type" content="article"'), 'essay Open Graph type is missing');
 assert(essay.includes('"@type":"BlogPosting"') && essay.includes('"image":"https://abdullahehsan.vercel.app/social-preview.png"'), 'essay article image structured data is missing');
