@@ -1,5 +1,7 @@
 import { localProjects, profile, thoughts } from './data';
 
+export { thoughts };
+
 export const siteUrl = 'https://abdullahehsan.vercel.app';
 export const pagePaths = [
   '/',

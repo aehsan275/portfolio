@@ -7,7 +7,7 @@ import { createServer } from 'vite';
 const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
 try {
   const { default: App } = await vite.ssrLoadModule('/src/App.tsx');
-  const { pagePaths, pageMetadata, pageStructuredData, siteUrl } =
+  const { pagePaths, pageMetadata, pageStructuredData, siteUrl, thoughts } =
     await vite.ssrLoadModule('/src/metadata.ts');
   const template = await fs.readFile('dist/index.html', 'utf8');
   const escape = (value) =>
@@ -68,6 +68,24 @@ try {
   await fs.writeFile(
     'dist/robots.txt',
     `User-agent: *\nAllow: /\nSitemap: ${siteUrl}/sitemap.xml\n`,
+  );
+  const escapeXml = (value) =>
+    value
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&apos;');
+  const updated = new Date().toISOString();
+  const entries = thoughts
+    .map((post) => {
+      const url = `${siteUrl}/thoughts/${post.id}`;
+      return `  <entry>\n    <id>${url}</id>\n    <title>${escapeXml(post.title)}</title>\n    <link href="${url}" />\n    <updated>${updated}</updated>\n    <summary>${escapeXml(post.summary)}</summary>\n  </entry>`;
+    })
+    .join('\n');
+  await fs.writeFile(
+    'dist/feed.xml',
+    `<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">\n  <id>${siteUrl}/feed.xml</id>\n  <title>Abdullah Ehsan essays</title>\n  <link href="${siteUrl}/feed.xml" rel="self" />\n  <link href="${siteUrl}/" />\n  <updated>${updated}</updated>\n${entries}\n</feed>\n`,
   );
 } finally {
   await vite.close();
