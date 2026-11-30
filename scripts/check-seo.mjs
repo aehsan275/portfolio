@@ -28,4 +28,14 @@ assert(new Set(urls).size === urls.length, 'sitemap contains duplicate URLs');
 assert(urls.every((url) => url.startsWith(siteUrl)), 'sitemap contains an external URL');
 assert(sitemap.includes('<lastmod>'), 'sitemap lastmod is missing');
 
+for (const url of urls) {
+  const route = new URL(url).pathname;
+  const file = route === '/' ? 'index.html' : path.join(route.slice(1), 'index.html');
+  const html = read(file);
+  assert(html.includes(`rel="canonical" href="${url}"`), `canonical is missing for ${route}`);
+  assert(html.includes('name="robots" content="index, follow'), `robots directive is missing for ${route}`);
+  assert(html.includes('<title>') && html.includes('Abdullah Ehsan'), `title is missing for ${route}`);
+  assert(html.includes('"@type":"WebPage"') || html.includes('"@type":"ProfilePage"'), `page structured data is missing for ${route}`);
+}
+
 console.log(`SEO checks passed for ${urls.length} canonical URLs.`);
