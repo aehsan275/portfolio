@@ -7,6 +7,7 @@ const homepage = read('index.html');
 const notFound = read('404.html');
 const sitemap = read('sitemap.xml');
 const feed = read('feed.xml');
+const distPath = (file) => path.join('dist', file);
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -39,6 +40,11 @@ assert((feed.match(/<id>https:\/\/abdullahehsan\.vercel\.app\/thoughts\//g) ?? [
 assert(feed.includes('<author><name>Abdullah Ehsan</name><uri>https://abdullahehsan.vercel.app/</uri></author>'), 'Atom feed author metadata is missing');
 assert((feed.match(/<category term="Thoughts" \/>/g) ?? []).length === 3, 'Atom feed entry categories are incomplete');
 
+for (const file of ['robots.txt', 'sitemap.xml', 'feed.xml', 'favicon.svg', 'google837f3b5850b43614.html']) {
+  assert(fs.existsSync(distPath(file)), `static SEO endpoint is missing: ${file}`);
+}
+
+const canonicalPaths = new Set(urls.map((url) => new URL(url).pathname));
 for (const url of urls) {
   const route = new URL(url).pathname;
   const file = route === '/' ? 'index.html' : path.join(route.slice(1), 'index.html');
@@ -47,6 +53,13 @@ for (const url of urls) {
   assert(html.includes('name="robots" content="index, follow'), `robots directive is missing for ${route}`);
   assert(html.includes('<title>') && html.includes('Abdullah Ehsan'), `title is missing for ${route}`);
   assert(html.includes('"@type":"WebPage"') || html.includes('"@type":"ProfilePage"'), `page structured data is missing for ${route}`);
+
+  const internalLinks = [...html.matchAll(/href="(\/[^"#?]*)/g)].map((match) => match[1]);
+  for (const link of internalLinks) {
+    if (link.startsWith('/assets/') || link.startsWith('/fonts/')) continue;
+    if (canonicalPaths.has(link) || ['/', '/feed.xml', '/sitemap.xml', '/robots.txt', '/favicon.svg'].includes(link)) continue;
+    assert(false, `internal link is outside the canonical route set: ${link} on ${route}`);
+  }
 }
 
 console.log(`SEO checks passed for ${urls.length} canonical URLs.`);
