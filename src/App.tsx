@@ -780,6 +780,9 @@ export default function App({ initialPath }: { initialPath?: string } = {}) {
       ?.setAttribute('content', metadata.description);
     document.querySelector('meta[property="og:title"]')?.setAttribute('content', metadata.title);
     document
+      .querySelector('meta[property="og:type"]')
+      ?.setAttribute('content', metadata.openGraphType);
+    document
       .querySelector('meta[property="og:description"]')
       ?.setAttribute('content', metadata.description);
     document.querySelector('meta[property="og:url"]')?.setAttribute('content', metadata.url);

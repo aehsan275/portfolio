@@ -14,10 +14,13 @@ function assert(condition, message) {
 assert(homepage.includes('<title>Abdullah Ehsan'), 'homepage title is missing');
 assert(homepage.includes(`rel="canonical" href="${siteUrl}/"`), 'homepage canonical is missing');
 assert(homepage.includes('name="robots" content="index, follow'), 'homepage robots directive is missing');
+assert(homepage.includes('property="og:type" content="website"'), 'homepage Open Graph type is missing');
 assert(homepage.includes('rel="sitemap"'), 'sitemap discovery link is missing');
 assert(homepage.includes('"@type":"Person"'), 'Person structured data is missing');
 assert(homepage.includes('"@type":"ProfilePage"'), 'ProfilePage structured data is missing');
 assert(notFound.includes('name="robots" content="noindex"'), '404 noindex directive is missing');
+const essay = read('thoughts/why-success-feels-average/index.html');
+assert(essay.includes('property="og:type" content="article"'), 'essay Open Graph type is missing');
 
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 assert(urls.length > 0, 'sitemap contains no URLs');

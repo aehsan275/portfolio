@@ -27,6 +27,7 @@ try {
         `$1${escape(metadata.description)}$2`,
       )
       .replace(/(<meta\s+property="og:title"\s+content=")[^"]*/, `$1${escape(metadata.title)}`)
+      .replace(/(<meta\s+property="og:type"\s+content=")[^"]*/, `$1${escape(metadata.openGraphType)}`)
       .replace(
         /(<meta\s+property="og:description"\s+content=")[^"]*/,
         `$1${escape(metadata.description)}`,

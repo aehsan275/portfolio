@@ -24,7 +24,11 @@ export function pageMetadata(path: string) {
         description: `${detail.summary} ${path.startsWith('/projects/') ? 'A software project' : 'An essay'} by Abdullah Ehsan, University of Waterloo computer science student.`,
       }
     : (pages[path] ?? { title: 'page not found · abdullah ehsan', description: 'page not found.' });
-  return { ...page, url: `${siteUrl}${path === '/' ? '/' : path}` };
+  return {
+    ...page,
+    url: `${siteUrl}${path === '/' ? '/' : path}`,
+    openGraphType: path.startsWith('/thoughts/') ? 'article' : 'website',
+  };
 }
 
 // One identity connects the portfolio, its author, and the public profiles already linked on site.
