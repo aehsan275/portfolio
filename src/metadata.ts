@@ -132,6 +132,7 @@ export function pageStructuredData(path: string) {
         description: metadata.description,
         inLanguage: 'en',
         isPartOf: { '@id': websiteId },
+        ...(path === '/' ? { image: `${siteUrl}/social-preview.png` } : {}),
         ...(path.startsWith('/projects/') && pageImagePaths(path)[0]
           ? { image: `${siteUrl}${pageImagePaths(path)[0]}` }
           : {}),
