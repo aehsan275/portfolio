@@ -5,9 +5,8 @@ import {
   useState,
   type ComponentProps,
   type MouseEvent,
-  type PointerEvent,
 } from 'react';
-import { experience, localProjects, profile, projects, thoughts } from './data';
+import { localProjects, profile, thoughts } from './data';
 import { DotBackground } from './components/DotBackground';
 import { FloralBorder } from './components/FloralBorder';
 import { useTheme } from './useTheme';
@@ -202,46 +201,13 @@ function OrganizationMark({ name }: { name: 'waterloo' | 'nexaquanta' }) {
   return <span className={`organization-mark organization-mark--${name}`} aria-hidden="true" />;
 }
 
-function positionProjectPreview(title: HTMLAnchorElement, x: number, y: number) {
-  const preview = title.closest('.project-entry')?.querySelector<HTMLElement>('.project-preview');
-  if (!preview) return;
-
-  const image = preview.querySelector('img');
-  if (image?.dataset.src) {
-    image.src = image.dataset.src;
-    delete image.dataset.src;
-  }
-
-  const gap = 12;
-  const { offsetWidth: width, offsetHeight: height } = preview;
-  const left = Math.max(
-    gap,
-    Math.min(x - width / 2, document.documentElement.clientWidth - width - gap),
-  );
-  const above = y - height - gap;
-  const top = above >= gap ? above : Math.min(y + gap, innerHeight - height - gap);
-  preview.style.setProperty('--preview-x', `${left}px`);
-  preview.style.setProperty('--preview-y', `${Math.max(gap, top)}px`);
-}
-
 function PortfolioContent({ reduced, initialHome }: { reduced: boolean; initialHome: boolean }) {
-  const [activePreview, setActivePreview] = useState<string | null>(null);
-
-  useEffect(() => {
-    const dismissPreview = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setActivePreview(null);
-    };
-    window.addEventListener('keydown', dismissPreview);
-    return () => window.removeEventListener('keydown', dismissPreview);
-  }, []);
-
   return (
     <main id="main" tabIndex={-1}>
       <div className="home">
         <div className="home-composition">
           <section className="intro" data-reading aria-label="About Abdullah">
             <Name reduced={reduced} initialHome={initialHome} />
-            <p className="intro-bio">{profile.introduction}</p>
           </section>
           <div className="summary" data-reading>
             <section className="summary-group" aria-labelledby="studying">
@@ -267,29 +233,13 @@ function PortfolioContent({ reduced, initialHome }: { reduced: boolean; initialH
                 swe @{' '}
                 <SiteLink
                   className="d-link summary-link organization-name marker-link marker-link--nexaquanta"
-                  href="#experience"
+                  href="https://nexaquanta.ai/"
                 >
                   <OrganizationMark name="nexaquanta" />
                   nexaquanta
                 </SiteLink>
               </p>
             </section>
-            <SiteLink className="d-link projects-link" href="#projects">
-              <span>view projects</span>
-              <svg
-                viewBox="0 0 16 16"
-                width="16"
-                height="16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.25"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M8 3.5v8.75m-3.25-3.3L8 12.25l3.25-3.3" />
-              </svg>
-            </SiteLink>
           </div>
           <div className="intro-links" id="links" data-reading tabIndex={-1}>
             <ContactLinks />
@@ -297,122 +247,6 @@ function PortfolioContent({ reduced, initialHome }: { reduced: boolean; initialH
         </div>
       </div>
       <div className="portfolio-details">
-        <section className="reading-section page-section" data-reading aria-labelledby="experience">
-          <h2 id="experience" tabIndex={-1}>
-            experience
-          </h2>
-          <h3 className="organization-name">
-            <SiteLink
-              className="d-link marker-link marker-link--nexaquanta"
-              href="https://nexaquanta.ai/"
-            >
-              <OrganizationMark name="nexaquanta" />
-              {experience.company}
-            </SiteLink>
-          </h3>
-          <p>{experience.summary}</p>
-          <dl className="experience-roles">
-            {experience.roles.map((role) => (
-              <div key={role.dates}>
-                <dt className="entry-title">{role.title}</dt>
-                <dd className="role-dates">{role.dates}</dd>
-                <dd className="role-description">{role.description}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-        <section className="reading-section page-section" aria-labelledby="projects">
-          <h2 id="projects" data-reading tabIndex={-1}>
-            projects
-          </h2>
-          {projects.map((project) => {
-            const preview = 'preview' in project ? project.preview : undefined;
-            return (
-              <article
-                className="project-entry"
-                data-reading
-                key={project.id}
-                aria-labelledby={`project-${project.id}`}
-              >
-                <h3 id={`project-${project.id}`} tabIndex={-1}>
-                  <SiteLink
-                    className="d-link project-title"
-                    href={'href' in project ? project.href : `/projects/${project.id}`}
-                    data-preview-active={preview && activePreview === project.id ? '' : undefined}
-                    onPointerEnter={(event: PointerEvent<HTMLAnchorElement>) => {
-                      if (!preview || event.pointerType !== 'mouse') return;
-                      setActivePreview(project.id);
-                      positionProjectPreview(event.currentTarget, event.clientX, event.clientY);
-                    }}
-                    onFocus={(event) => {
-                      const title = event.currentTarget;
-                      if (!preview || !title.matches(':focus-visible')) return;
-                      setActivePreview(project.id);
-                      const { left, width, top, height } = title.getBoundingClientRect();
-                      positionProjectPreview(title, left + width / 2, top + height / 2);
-                    }}
-                  >
-                    {project.title}
-                  </SiteLink>
-                </h3>
-                <p>
-                  {project.description}
-                  {'descriptionLink' in project && (
-                    <>
-                      {' '}
-                      <SiteLink className="d-link" href={project.descriptionLink.href}>
-                        {project.descriptionLink.label}
-                      </SiteLink>
-                    </>
-                  )}
-                  .
-                </p>
-                <div className="project-meta">
-                  <p className="technologies">{project.tech.join(' / ')}</p>
-                  {project.repository && (
-                    <SiteLink
-                      className="d-link project-source"
-                      href={project.repository}
-                      aria-label={`${project.title} on github`}
-                    >
-                      github ↗
-                    </SiteLink>
-                  )}
-                </div>
-                {project.note && <p className="project-note">{project.note}</p>}
-                {preview && (
-                  <figure className="project-preview" aria-hidden="true">
-                    <img
-                      data-src={preview.image}
-                      style={{
-                        aspectRatio: `${preview.imageSize.width} / ${preview.imageSize.height}`,
-                      }}
-                      {...preview.imageSize}
-                      className={'imageKind' in preview ? 'writeup-screenshot' : undefined}
-                      alt=""
-                      decoding="async"
-                    />
-                  </figure>
-                )}
-              </article>
-            );
-          })}
-        </section>
-        <section className="reading-section page-section" aria-labelledby="thoughts">
-          <h2 id="thoughts" data-reading tabIndex={-1}>
-            thoughts
-          </h2>
-          {thoughts.map((post) => (
-            <article className="thought-entry" data-reading key={post.id} aria-labelledby={post.id}>
-              <h3 id={post.id} tabIndex={-1}>
-                <SiteLink className="d-link thought-title" href={`/thoughts/${post.id}`}>
-                  {post.title}
-                </SiteLink>
-              </h3>
-              <p>{post.summary}</p>
-            </article>
-          ))}
-        </section>
       </div>
     </main>
   );

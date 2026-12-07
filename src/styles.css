@@ -741,24 +741,44 @@ h1:focus {
 }
 @keyframes english-name {
   0%,
-  40%,
+  36% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  50%,
+  86% {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(-0.12em);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
   100% {
     opacity: 1;
-  }
-  46%,
-  90% {
-    opacity: 0;
+    filter: blur(0);
+    transform: translateY(0);
   }
 }
 @keyframes urdu-name {
   0%,
-  40%,
+  36% {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(0.12em);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  50%,
+  86% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
   100% {
     opacity: 0;
-  }
-  46%,
-  90% {
-    opacity: 1;
+    filter: blur(8px);
+    transform: translateY(0.12em);
   }
 }
 .name[data-reduced='true'] .name-english {
