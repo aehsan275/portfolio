@@ -32,6 +32,34 @@ Spacing follows content, without viewport-height sections or a fixed footer. Mai
 
 The name swaps between English and Urdu every 6 seconds (opacity plus a 6px rise, 180ms ease-out) and on click, tap or Enter. It only cycles while on screen and while the tab is visible, keeps a stable height, and can be dragged and flung; it springs back to place. Its accessible identity remains Abdullah Ehsan. Reduced motion keeps the English name static and disables dragging.
 
+## One-screen homepage and navbar
+
+A still navbar sits at the top of every page: about, projects and thoughts as 16px Inter text links (muted, with the active section in heading ink and a brick underline; child pages highlight their section), with the command-menu button and theme toggle on the right. It is sticky with the page background, so inner pages scroll beneath it.
+
+The homepage is a flex column exactly one viewport tall with page overflow hidden: navbar, name, bio paragraph, two featured projects, two featured thoughts, then a one-row footer (contacts left, webring right, no copyright line). Section headings (“projects →”, “thoughts →”) link to /projects and /thoughts. Project rows show the title, a GitHub mark icon (Primer Octicons, MIT) in place of the word “github”, and the one-liner; the full index pages add the tech line. Spacing uses viewport-height clamps; below 820px tall the thought one-liners hide, on phones project one-liners truncate to one line, and on phones shorter than 740px they hide and type tightens. Below 560px tall the page scrolls normally rather than cutting content off. Verified to fit at 1440×900, 1280×720, 375×812 and 375×667.
+
+## Homepage coastline
+
+The homepage sits on a stippled coastline: cliffs and a pine bottom-left, and the sea along the bottom. It's drawn by `CoastScene` (homepage only).
+
+**The art**
+- **Files:** `public/coast/coast-1000.jpg` (grayscale, 132 KB) and `coast-2000.webp` (the original, 481 KB), picked by `srcset`.
+- **Painting:** it's painted into a canvas at full strength, with no fade around text. Homepage text carries a tight halo in the page colour so it reads over the stipple.
+- **Blending:**
+  - Light mode multiplies with the paper, so the art's cream sky vanishes.
+  - Dark mode inverts it and screens it, which gives a moonlit look.
+- **Framing:** cover, anchored bottom-left, on landscape screens. On portrait screens it's a 170vw-wide crop anchored bottom-left, so the pine sits under the lists. That logic is `placement()` in `CoastScene.tsx`.
+
+**The ASCII layer**
+- **Grid:** the same 8×10 grid and Geist Mono as the dot background, in `--coast-ink`, at about 12 fps.
+- **Sea:** rolling bands of `. - ~ = ≈`, denser where the water is darker.
+- **Pine canopy:** gusts flicker and shift `* % # &` glyphs.
+- **Haze band:** twinkles.
+- **Mist:** motes drift right and are pushed away from the cursor. Waves also swell under the cursor.
+- **Reveal:** it sweeps in left to right over about 900ms.
+- **Text:** nothing is drawn under text.
+- **Pausing:** the loop pauses when the tab is hidden. With reduced motion it renders a single still frame.
+
 ## Playful homepage
 
 Guided by ibelick/skills (baseline-ui, fixing-motion-performance, improve-ui). Interaction uses `motion/react`; everything animates only transform and opacity, interaction feedback stays at or under 200ms with ease-out, and `MotionConfig reducedMotion="user"` honours reduced motion.
@@ -81,7 +109,7 @@ Sparse randomized ornament update: replace repeating rows/columns with seeded sc
 
 Motif fit rule: shrink each motif to its available margin before placement, reserving 20px on the content side. Interior motifs remain fully inside the page. Deliberately cropped motifs are centered exactly on the left or right page edge so the cut is halfway. All motifs clear the top and bottom page boundaries. Since motifs now sit entirely outside the content column, their outlines retain uniform opacity instead of partially fading against text; cursor-trail reading fades are unchanged.
 
-Selected banner: mockup 5, Mughal album margins, implemented without flowers. Interlaced geometric knots replace the floral corner elements; the open center, dotted gold rule, center lozenge, 48px height, and shared header alignment are retained.
+The top banner (geometric knots and dotted gold rule) has been removed; the navbar is the first thing on every page.
 
 The banner’s dotted rule is drawn over the cached ASCII dots in the same canvas. Larger gold circles share the actual glyph ink centroids on the device-pixel lattice, computed from the dot stamp at each zoom density. This replaces the independent SVG dash pattern, keeping the header row aligned with the background on desktop and mobile. Geometric SVG corners and the central lozenge remain above the canvas.
 

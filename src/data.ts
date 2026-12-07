@@ -1,6 +1,11 @@
 export const profile = {
   name: 'Abdullah Ehsan',
   introduction: 'looking for summer 2027 internships.',
+  // Bio paragraph pieces; {waterloo}, {nexaquanta} and {gpt2} become links on the homepage.
+  bio: [
+    "i’m abdullah, a computer science student at {waterloo}. lately i’ve been writing a {gpt2}.",
+    "before that, i was a software engineering intern at {nexaquanta}, building agents and rag systems. the rest i’m figuring out in writing below.",
+  ],
   email: 'a2ehsan@uwaterloo.ca',
   github: 'https://github.com/aehsan275',
   linkedin: 'https://www.linkedin.com/in/abdullah-ehsan-960425399/',

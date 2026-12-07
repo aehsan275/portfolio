@@ -79,6 +79,24 @@ export function CommandPalette({
         },
       },
       {
+        id: 'all-projects',
+        label: 'all projects',
+        group: 'site',
+        run: () => {
+          onNavigate('/projects');
+          close();
+        },
+      },
+      {
+        id: 'all-thoughts',
+        label: 'all thoughts',
+        group: 'site',
+        run: () => {
+          onNavigate('/thoughts');
+          close();
+        },
+      },
+      {
         id: 'home',
         label: 'go home',
         group: 'site',

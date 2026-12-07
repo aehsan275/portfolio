@@ -1,11 +1,20 @@
-import { Fragment, useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import { AnimatePresence, MotionConfig, motion, useInView } from 'motion/react';
 import { localProjects, profile, thoughts } from './data';
+import { CoastScene } from './components/CoastScene';
 import { CommandPalette } from './components/CommandPalette';
 import { DotBackground } from './components/DotBackground';
-import { FloralBorder } from './components/FloralBorder';
 import { ProjectList } from './components/ProjectList';
 import { SiteLink } from './components/SiteLink';
+import { SiteNav } from './components/SiteNav';
 import { ThoughtList } from './components/ThoughtList';
 import { useTheme } from './useTheme';
 import { pageMetadata, pageStructuredData } from './metadata';
@@ -243,62 +252,89 @@ function OrganizationMark({ name }: { name: 'waterloo' | 'nexaquanta' }) {
   return <span className={`organization-mark organization-mark--${name}`} aria-hidden="true" />;
 }
 
+const FEATURED_PROJECTS = ['gpt2-rkt', 'scrabble-solver'] as const;
+const FEATURED_THOUGHTS = ['who-are-we', 'the-more-you-know-the-less-you-do'] as const;
+
+const bioLinks: Record<string, ReactNode> = {
+  waterloo: (
+    <SiteLink
+      className="d-link organization-name marker-link marker-link--waterloo"
+      href="https://uwaterloo.ca/"
+    >
+      <OrganizationMark name="waterloo" />
+      uwaterloo
+    </SiteLink>
+  ),
+  nexaquanta: (
+    <SiteLink
+      className="d-link organization-name marker-link marker-link--nexaquanta"
+      href="https://nexaquanta.ai/"
+    >
+      <OrganizationMark name="nexaquanta" />
+      nexaquanta
+    </SiteLink>
+  ),
+  gpt2: (
+    <SiteLink className="d-link" href="https://gpt2-rkt.vercel.app/?from=abdullah">
+      gpt-2 inference engine in pure racket
+    </SiteLink>
+  ),
+};
+
+function Bio() {
+  return (
+    <>
+      {profile.bio.map((paragraph) => (
+        <p className="intro-bio" key={paragraph}>
+          {paragraph.split(/(\{\w+\})/).map((part, index) => {
+            const key = /^\{(\w+)\}$/.exec(part)?.[1];
+            return <Fragment key={index}>{key ? bioLinks[key] : part}</Fragment>;
+          })}
+        </p>
+      ))}
+    </>
+  );
+}
+
+function SectionLink({ id, href, label }: { id: string; href: string; label: string }) {
+  return (
+    <h2 id={id} className="home-section-title" data-reading tabIndex={-1}>
+      <SiteLink className="d-link section-link" href={href}>
+        {label}
+        <span className="section-link-arrow" aria-hidden="true">
+          →
+        </span>
+      </SiteLink>
+    </h2>
+  );
+}
+
 function PortfolioContent({ reduced }: { reduced: boolean }) {
   return (
-    <main id="main" tabIndex={-1}>
-      <div className="home">
-        <div className="home-composition">
-          <section className="intro" data-reading aria-label="About Abdullah">
-            <Name reduced={reduced} />
-          </section>
-          <div className="summary" data-reading>
-            <section className="summary-group" aria-labelledby="studying">
-              <h2 className="group-label" id="studying">
-                studying
-              </h2>
-              <p className="study-line">
-                cs @{' '}
-                <SiteLink
-                  className="d-link summary-link organization-name marker-link marker-link--waterloo"
-                  href="https://uwaterloo.ca/"
-                >
-                  <OrganizationMark name="waterloo" />
-                  uwaterloo
-                </SiteLink>
-              </p>
-            </section>
-            <section className="summary-group" aria-labelledby="building">
-              <h2 className="group-label" id="building">
-                previously
-              </h2>
-              <p className="study-line">
-                swe @{' '}
-                <SiteLink
-                  className="d-link summary-link organization-name marker-link marker-link--nexaquanta"
-                  href="https://nexaquanta.ai/"
-                >
-                  <OrganizationMark name="nexaquanta" />
-                  nexaquanta
-                </SiteLink>
-              </p>
-            </section>
-          </div>
-        </div>
-      </div>
-      <div className="portfolio-details">
-        <section className="reading-section page-section" aria-labelledby="projects">
-          <h2 id="projects" data-reading tabIndex={-1}>
-            projects
-          </h2>
-          <ProjectList />
-        </section>
-        <section className="reading-section page-section" aria-labelledby="thoughts">
-          <h2 id="thoughts" data-reading tabIndex={-1}>
-            thoughts
-          </h2>
-          <ThoughtList />
-        </section>
-      </div>
+    <main id="main" className="home" tabIndex={-1}>
+      <section className="intro" data-reading aria-label="About Abdullah">
+        <Name reduced={reduced} />
+        <Bio />
+      </section>
+      <section className="home-section" aria-labelledby="projects">
+        <SectionLink id="projects" href="/projects" label="projects" />
+        <ProjectList ids={FEATURED_PROJECTS} compact />
+      </section>
+      <section className="home-section" aria-labelledby="thoughts">
+        <SectionLink id="thoughts" href="/thoughts" label="thoughts" />
+        <ThoughtList ids={FEATURED_THOUGHTS} />
+      </section>
+    </main>
+  );
+}
+
+function IndexPage({ kind }: { kind: 'projects' | 'thoughts' }) {
+  return (
+    <main id="main" className="inner-page portfolio-details index-page" tabIndex={-1}>
+      <h1 tabIndex={-1} data-reading>
+        {kind}
+      </h1>
+      {kind === 'projects' ? <ProjectList /> : <ThoughtList />}
     </main>
   );
 }
@@ -472,7 +508,7 @@ function DetailPage({ detail }: { detail: NonNullable<ReturnType<typeof getDetai
   const topBack = useRef<HTMLAnchorElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const [showBottomBack, setShowBottomBack] = useState(false);
-  const backHref = `/#${detail.parentLabel}`;
+  const backHref = `/${detail.parentLabel}`;
 
   useEffect(() => {
     const top = topBack.current;
@@ -547,6 +583,8 @@ function DetailPage({ detail }: { detail: NonNullable<ReturnType<typeof getDetai
 
 function PageContent({ path, reduced }: { path: string; reduced: boolean }) {
   if (path === '/') return <PortfolioContent reduced={reduced} />;
+  if (path === '/projects' || path === '/thoughts')
+    return <IndexPage kind={path === '/projects' ? 'projects' : 'thoughts'} />;
   const detail = getDetail(path);
   if (detail) return <DetailPage key={path} detail={detail} />;
   return (
@@ -580,6 +618,9 @@ function readLocation(): Location {
   };
   const oldFragments: Record<string, string> = {
     '#education': '/',
+    '#experience': '/',
+    '#projects': '/projects',
+    '#thoughts': '/thoughts',
     '#project-kinetics': '/projects/mm-kinetics',
     '#project-scrabble': '/projects/scrabble-solver',
     '#project-flashcards': '/projects',
@@ -603,14 +644,6 @@ function readLocation(): Location {
     const target = new URL(destination, url);
     path = target.pathname;
     url.hash = target.hash;
-  }
-  const indexFragments: Record<string, string> = {
-    '/projects': '#projects',
-    '/thoughts': '#thoughts',
-  };
-  if (indexFragments[path]) {
-    url.hash ||= indexFragments[path];
-    path = '/';
   }
   url.pathname = path;
   const canonical = path + url.search + url.hash;
@@ -728,47 +761,61 @@ export default function App({ initialPath }: { initialPath?: string } = {}) {
   };
   return (
     <MotionConfig reducedMotion="user" transition={{ duration: 0.18, ease: 'easeOut' }}>
-    <div id="top" tabIndex={-1} className="portfolio" data-theme={theme} onClick={navigate}>
+    <div
+      id="top"
+      tabIndex={-1}
+      className="portfolio"
+      data-theme={theme}
+      data-route={route.path === '/' ? 'home' : 'page'}
+      onClick={navigate}
+    >
       <SiteLink className="skip-link d-link" href="#main">
         skip to content
       </SiteLink>
+      {route.path === '/' && <CoastScene reduced={reduced} theme={theme} />}
       <DotBackground reduced={reduced} pageKey={route.path} theme={theme} />
-      <FloralBorder />
       <div className="site-shell">
-        <button
-          className="d-btn d-btn-link theme-toggle"
-          type="button"
-          aria-label={theme === 'paper' ? 'Switch to dark mode' : 'Switch to light mode'}
-          title={theme === 'paper' ? 'Switch to dark mode' : 'Switch to light mode'}
-          aria-pressed={theme === 'charcoal'}
-          onClick={toggleTheme}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.35"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            {theme === 'paper' ? (
-              <>
-                <path d="M19.8 14.5A8.2 8.2 0 0 1 9.5 4.2a8.3 8.3 0 1 0 10.3 10.3Z" />
-                <path d="m17.5 3 .5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5 1.5-.5Z" strokeWidth="1" />
-              </>
-            ) : (
-              <>
-                <circle cx="12" cy="12" r="4" />
-                <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42" />
-              </>
-            )}
-          </svg>
-        </button>
-        <CommandPalette
-          onNavigate={go}
-          onToggleTheme={toggleTheme}
-          themeLabel={theme === 'paper' ? 'switch to dark mode' : 'switch to light mode'}
+        <SiteNav
+          path={route.path}
+          actions={
+            <>
+              <CommandPalette
+                onNavigate={go}
+                onToggleTheme={toggleTheme}
+                themeLabel={theme === 'paper' ? 'switch to dark mode' : 'switch to light mode'}
+              />
+              <button
+                className="d-btn d-btn-link theme-toggle"
+                type="button"
+                aria-label={theme === 'paper' ? 'Switch to dark mode' : 'Switch to light mode'}
+                title={theme === 'paper' ? 'Switch to dark mode' : 'Switch to light mode'}
+                aria-pressed={theme === 'charcoal'}
+                onClick={toggleTheme}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.35"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  {theme === 'paper' ? (
+                    <>
+                      <path d="M19.8 14.5A8.2 8.2 0 0 1 9.5 4.2a8.3 8.3 0 1 0 10.3 10.3Z" />
+                      <path d="m17.5 3 .5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5 1.5-.5Z" strokeWidth="1" />
+                    </>
+                  ) : (
+                    <>
+                      <circle cx="12" cy="12" r="4" />
+                      <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42" />
+                    </>
+                  )}
+                </svg>
+              </button>
+            </>
+          }
         />
         <motion.div
           key={route.path}

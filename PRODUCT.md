@@ -6,7 +6,7 @@ Abdullah Ehsan’s web portfolio gives hiring engineers a quick overview of his 
 
 ## Homepage
 
-The homepage shows Abdullah’s name (tap it to switch between English and Urdu, or drag and fling it), what he studies and where he worked previously, then projects and thoughts. Hovering a project shows a preview that follows the cursor; on touch, a chevron expands it inline. Thought titles link to their pages. A command menu (⌘K, Ctrl-K, `/` or the search button) jumps anywhere, copies the email and switches theme. Contacts are in the footer. Experience and the internship line are not shown; /experience and /what-ive-done resolve to the homepage.
+The homepage fits one screen and never scrolls. A still navbar (about · projects · thoughts, with the command menu and theme toggle on the right) sits under the banner. Below it: Abdullah’s name (tap to switch between English and Urdu, or drag and fling it), then a short bio covering computer science at uwaterloo, the nexaquanta internships on agents and rag systems, and the gpt-2 inference engine in racket. Then two featured projects (gpt-2 in racket λ, scrabble solver), each with a GitHub icon link, and the two newest thoughts. The “projects →” and “thoughts →” headings open /projects and /thoughts, which list everything. Contacts and the webring share one footer row. On shorter screens secondary lines (thought one-liners, then project one-liners on small phones) drop out so everything still fits; below 560px tall the page falls back to scrolling.
 
 ## Interaction
 
@@ -38,4 +38,4 @@ Margin ornament sizing: motifs stay 192 CSS pixels across, spaced 224px horizont
 
 Sparse randomized ornament update: replace repeating rows/columns with seeded scattered margin placements at approximately one ornament per 200,000 square pixels of margin, plus one per side. Sizes vary from 128–240 CSS pixels, with at least 48px clearance between ornament bounds. A per-load seed keeps samples stable during navigation and layout refreshes. Each ornament mixes muted base/accent colors with a small stippled ASCII color splash. Larger whitespace admits additional sparse ornaments; motifs do not scale with the viewport. The existing scrolling, reading fade, mobile hiding, and cursor trail remain unchanged.
 
-Selected banner: mockup 5, Mughal album margins, implemented without flowers. Interlaced geometric knots replace the floral corner elements; the open center, dotted gold rule, center lozenge, 48px height, and shared header alignment are retained.
+The top banner (geometric knots and dotted gold rule) has been removed; the navbar is the first thing on every page.

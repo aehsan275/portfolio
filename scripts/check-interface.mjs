@@ -55,26 +55,25 @@ try {
     assert.equal(await page.locator('main').count(), 1);
     assert.equal(await page.locator('h1').count(), 1);
     assert.deepEqual(
-      await page.locator('.page-section > h2').evaluateAll((nodes) => nodes.map((node) => node.id)),
+      await page.locator('.home-section > h2').evaluateAll((nodes) => nodes.map((node) => node.id)),
       ['projects', 'thoughts'],
     );
-    const projectLinks = page.locator('.project-entry h3 a');
-    assert.deepEqual(await projectLinks.allTextContents(), [
-      'gpt-2 in racket λ',
-      'mm kinetics',
-      'scrabble solver',
+    assert.deepEqual(await page.locator('.site-nav a').allTextContents(), [
+      'about',
+      'projects',
+      'thoughts',
     ]);
+    const projectLinks = page.locator('.project-entry h3 a');
+    assert.deepEqual(await projectLinks.allTextContents(), ['gpt-2 in racket λ', 'scrabble solver']);
+    assert.equal(await page.locator('.project-github').count(), 2);
+    const footerBox = await page.locator('.site-footer').boundingBox();
+    assert(footerBox.y + footerBox.height <= height + 1, 'homepage fits one screen');
     assert.equal(
       await projectLinks.first().getAttribute('href'),
       'https://gpt2-rkt.vercel.app/?from=abdullah',
     );
     await checkLinkTargets();
-    const projectDescriptions = await page
-      .locator('.project-entry > p:first-of-type')
-      .allTextContents();
-    assert.equal(projectDescriptions.length, 3);
-    assert(projectDescriptions.every((description) => /[^\s.]\.$/.test(description)));
-    assert.equal(await page.locator('.thought-entry h3 a').count(), 3);
+    assert.equal(await page.locator('.thought-entry h3 a').count(), 2);
     assert.equal(await page.locator('.project-writeup, .detail-content').count(), 0);
     assert(
       await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
@@ -95,21 +94,15 @@ try {
     assert.equal(new Set(footerLinks.map(([, y]) => y)).size, width < 600 ? 2 : 1);
     await page.getByRole('heading', { name: 'projects', exact: true }).waitFor();
     const main = await page.locator('main').boundingBox();
-    const banner = await page.locator('.banner-inner').boundingBox();
-    assert.equal(banner.x, main.x);
-    assert.equal(banner.width, main.width);
-    assert.equal(banner.height, 48);
+    assert.equal(await page.locator('.banner-inner').count(), 0, 'no floral banner');
     assert.equal(main.x, footer.x);
     assert.equal(main.width, footer.width);
     assert(footer.y >= main.y + main.height);
     const intro = await page.locator('.intro').boundingBox();
-    const summary = await page.locator('.summary').boundingBox();
-    const firstSection = await page.locator('.page-section').first().boundingBox();
+    const firstSection = await page.locator('.home-section').first().boundingBox();
     assert.equal(intro.x, main.x, 'introduction aligns with the page column');
-    assert.equal(summary.x, main.x, 'summary aligns with the page column');
     assert.equal(firstSection.x, main.x, 'sections align with the page column');
-    assert(summary.y >= intro.y + intro.height, 'summary follows the intro');
-    assert(firstSection.y >= summary.y + summary.height, 'projects follow the summary');
+    assert(firstSection.y >= intro.y + intro.height, 'projects follow the bio');
     const centeredLeft = ((await page.evaluate(() => document.body.clientWidth)) - main.width) / 2;
     const leftShift = centeredLeft - main.x;
     if (width >= 1280) {
@@ -148,11 +141,11 @@ try {
   await page.goto(base);
   await ready();
   assert.equal(
-    await page.locator('.summary').getByRole('link', { name: 'uwaterloo' }).getAttribute('href'),
+    await page.locator('.intro-bio').getByRole('link', { name: 'uwaterloo' }).getAttribute('href'),
     'https://uwaterloo.ca/',
   );
   assert.equal(
-    await page.locator('.summary').getByRole('link', { name: 'nexaquanta' }).getAttribute('href'),
+    await page.locator('.intro-bio').getByRole('link', { name: 'nexaquanta' }).getAttribute('href'),
     'https://nexaquanta.ai/',
   );
   await page.keyboard.press('Meta+k');
@@ -169,12 +162,13 @@ try {
     ['/education', '/'],
     ['/experience#education', '/'],
     ['/#education', '/'],
-    ['/projects', '/#projects'],
-    ['/thoughts', '/#thoughts'],
+    ['/projects', '/projects'],
+    ['/thoughts', '/thoughts'],
+    ['/#projects', '/projects'],
     ['/projects/kinetics', '/projects/mm-kinetics'],
     ['/projects/scrabble', '/projects/scrabble-solver'],
-    ['/projects/flashcards-app', '/#projects'],
-    ['/projects/rag', '/#projects'],
+    ['/projects/flashcards-app', '/projects'],
+    ['/projects/rag', '/projects'],
     ['/projects#project-kinetics', '/projects/mm-kinetics'],
     ['/#project-scrabble', '/projects/scrabble-solver'],
     ['/#project-gpt2-rkt', '/#project-gpt2-rkt'],

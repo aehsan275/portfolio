@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react';
 import { useEffect, useState, type FocusEvent, type PointerEvent } from 'react';
 import { projects } from '../data';
+import { GitHubIcon } from './GitHubIcon';
 import { SiteLink } from './SiteLink';
 
 type Project = (typeof projects)[number];
@@ -37,7 +38,8 @@ function PreviewImage({ preview }: { preview: Preview }) {
   );
 }
 
-export function ProjectList() {
+export function ProjectList({ ids, compact = false }: { ids?: readonly string[]; compact?: boolean } = {}) {
+  const shown = ids ? ids.flatMap((id) => projects.filter((project) => project.id === id)) : projects;
   const [active, setActive] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
   const x = useMotionValue(-9999);
@@ -82,7 +84,7 @@ export function ProjectList() {
 
   return (
     <>
-      {projects.map((project) => {
+      {shown.map((project) => {
         const preview = previewFor(project);
         const open = expanded === project.id;
         const enter = (event: PointerEvent<HTMLAnchorElement>) => {
@@ -99,7 +101,7 @@ export function ProjectList() {
         return (
           <motion.article
             layout="position"
-            className="project-entry"
+            className={compact ? 'project-entry project-entry--compact' : 'project-entry'}
             data-reading
             key={project.id}
             aria-labelledby={`project-${project.id}`}
@@ -122,6 +124,16 @@ export function ProjectList() {
                   </SiteLink>
                 </motion.span>
               </h3>
+              {project.repository && (
+                <SiteLink
+                  className="project-source project-github"
+                  href={project.repository}
+                  aria-label={`${project.title} on github`}
+                  title="View on GitHub"
+                >
+                  <GitHubIcon />
+                </SiteLink>
+              )}
               {preview && (
                 <motion.button
                   type="button"
@@ -150,18 +162,11 @@ export function ProjectList() {
               )}
               .
             </p>
-            <div className="project-meta">
-              <p className="technologies">{project.tech.join(' / ')}</p>
-              {project.repository && (
-                <SiteLink
-                  className="d-link project-source"
-                  href={project.repository}
-                  aria-label={`${project.title} on github`}
-                >
-                  github ↗
-                </SiteLink>
-              )}
-            </div>
+            {!compact && (
+              <div className="project-meta">
+                <p className="technologies">{project.tech.join(' / ')}</p>
+              </div>
+            )}
             <AnimatePresence initial={false}>
               {open && preview && (
                 <motion.figure
