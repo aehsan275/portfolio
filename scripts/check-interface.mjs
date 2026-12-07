@@ -56,9 +56,9 @@ try {
     assert.equal(await page.locator('h1').count(), 1);
     assert.deepEqual(
       await page.locator('.home-section > h2').evaluateAll((nodes) => nodes.map((node) => node.id)),
-      ['projects', 'thoughts'],
+      ['projects'],
     );
-    assert.deepEqual(await page.locator('.site-nav a').allTextContents(), [
+    assert.deepEqual(await page.locator('.site-nav a .nav-english').allTextContents(), [
       'about',
       'projects',
       'thoughts',
@@ -73,7 +73,7 @@ try {
       'https://gpt2-rkt.vercel.app/?from=abdullah',
     );
     await checkLinkTargets();
-    assert.equal(await page.locator('.thought-entry h3 a').count(), 2);
+    assert.equal(await page.locator('.thought-entry').count(), 0, 'no thoughts on the homepage for now');
     assert.equal(await page.locator('.project-writeup, .detail-content').count(), 0);
     assert(
       await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),

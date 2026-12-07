@@ -12,8 +12,9 @@
 }
 @font-face {
   font-family: 'Noto Nastaliq Urdu';
-  src: url('/fonts/nastaliq-name.woff2') format('woff2');
-  font-weight: 400 700;
+  /* Subset to the name (عبداللہ) and the nav words (میں, منصوبے, خیال). */
+  src: url('/fonts/nastaliq-urdu.woff2') format('woff2');
+  font-weight: 400;
   font-display: swap;
 }
 
@@ -1542,52 +1543,70 @@ h1:focus {
 [data-theme='charcoal'] .coast-art {
   filter: invert(1);
 }
-/* Tight halo in the page colour around each letter, so text reads over the stipple without fading the art. */
-.portfolio[data-route='home'] :is(main.home, .site-header, .site-footer) {
-  --halo: var(--color-base-100);
+
+/* The homepage footer sits over the cliffs and sea, with no fill behind it,
+   so its links use the heading ink at a heavier weight. */
+.portfolio[data-route='home'] .site-footer {
+  border-top-color: var(--ink-muted);
+}
+.portfolio[data-route='home'] .site-footer :is(.contact-links a, .contact-email-button, .cs-webring) {
+  color: var(--ink-heading);
+  font-weight: var(--weight-strong);
+  text-decoration-color: currentColor;
+}
+/* A tight outline in the page colour around each footer letter, so the links
+   read over the rocks without a fill behind them. */
+.portfolio[data-route='home'] .site-footer {
+  --footer-halo: var(--color-base-100);
+}
+.portfolio[data-route='home'] .site-footer :is(.contact-links a, .contact-email-button.d-btn, .cs-webring a) {
   text-shadow:
-    1.0px 0.0px 0 var(--halo),
-    0.87px 0.5px 0 var(--halo),
-    0.5px 0.87px 0 var(--halo),
-    0.0px 1.0px 0 var(--halo),
-    -0.5px 0.87px 0 var(--halo),
-    -0.87px 0.5px 0 var(--halo),
-    -1.0px 0.0px 0 var(--halo),
-    -0.87px -0.5px 0 var(--halo),
-    -0.5px -0.87px 0 var(--halo),
-    -0.0px -1.0px 0 var(--halo),
-    0.5px -0.87px 0 var(--halo),
-    0.87px -0.5px 0 var(--halo),
-    2.0px 0.0px 0 var(--halo),
-    1.73px 1.0px 0 var(--halo),
-    1.0px 1.73px 0 var(--halo),
-    0.0px 2.0px 0 var(--halo),
-    -1.0px 1.73px 0 var(--halo),
-    -1.73px 1.0px 0 var(--halo),
-    -2.0px 0.0px 0 var(--halo),
-    -1.73px -1.0px 0 var(--halo),
-    -1.0px -1.73px 0 var(--halo),
-    -0.0px -2.0px 0 var(--halo),
-    1.0px -1.73px 0 var(--halo),
-    1.73px -1.0px 0 var(--halo),
-    3.0px 0.0px 0 var(--halo),
-    2.6px 1.5px 0 var(--halo),
-    1.5px 2.6px 0 var(--halo),
-    0.0px 3.0px 0 var(--halo),
-    -1.5px 2.6px 0 var(--halo),
-    -2.6px 1.5px 0 var(--halo),
-    -3.0px 0.0px 0 var(--halo),
-    -2.6px -1.5px 0 var(--halo),
-    -1.5px -2.6px 0 var(--halo),
-    -0.0px -3.0px 0 var(--halo),
-    1.5px -2.6px 0 var(--halo),
-    2.6px -1.5px 0 var(--halo),
-    0 0 7px var(--halo);
+    1px 0 0 var(--footer-halo), -1px 0 0 var(--footer-halo),
+    0 1px 0 var(--footer-halo), 0 -1px 0 var(--footer-halo),
+    1px 1px 0 var(--footer-halo), -1px -1px 0 var(--footer-halo),
+    1px -1px 0 var(--footer-halo), -1px 1px 0 var(--footer-halo),
+    0 0 3px var(--footer-halo);
 }
-.portfolio[data-route='home'] :is(main.home, .site-header, .site-footer) svg {
-  filter: drop-shadow(0 0 1px var(--color-base-100)) drop-shadow(0 0 2px var(--color-base-100)) drop-shadow(0 0 3px var(--color-base-100));
+.portfolio[data-route='home'] .site-footer .cs-webring-mark {
+  filter: drop-shadow(1px 0 0 var(--footer-halo)) drop-shadow(-1px 0 0 var(--footer-halo))
+    drop-shadow(0 1px 0 var(--footer-halo)) drop-shadow(0 -1px 0 var(--footer-halo));
 }
-/* Buttons (the copy-email link, theme toggle) reset text-shadow; let them take the halo too. */
-.portfolio[data-route='home'] :is(main.home, .site-header, .site-footer) :is(button, .d-btn) {
-  text-shadow: inherit;
+
+/* Nav links turn into their Urdu word on hover and keyboard focus:
+   about → میں, projects → منصوبے, thoughts → خیال. Both words share one grid
+   cell so the link never changes size. */
+.nav-label {
+  display: inline-grid;
+  align-items: center;
+}
+.nav-label > span {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+.nav-english {
+  text-decoration: inherit;
+  text-underline-offset: inherit;
+}
+.nav-urdu {
+  justify-self: center;
+  font-family: 'Noto Nastaliq Urdu', serif;
+  font-size: 1em;
+  line-height: 1;
+  opacity: 0;
+  transform: translateY(6px);
+}
+.site-nav-link:is(:hover, :focus-visible) .nav-english {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+.site-nav-link:is(:hover, :focus-visible) .nav-urdu {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav-label > span {
+    transition:
+      opacity var(--motion-fast) var(--motion-ease),
+      transform 260ms var(--motion-ease);
+  }
 }

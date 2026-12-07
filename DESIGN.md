@@ -44,7 +44,7 @@ The homepage sits on a stippled coastline: cliffs and a pine bottom-left, and th
 
 **The art**
 - **Files:** `public/coast/coast-1000.jpg` (grayscale, 132 KB) and `coast-2000.webp` (the original, 481 KB), picked by `srcset`.
-- **Painting:** it's painted into a canvas at full strength, with no fade around text. Homepage text carries a tight halo in the page colour so it reads over the stipple.
+- **Painting:** it's painted into a canvas at full strength, with no fade around text.
 - **Blending:**
   - Light mode multiplies with the paper, so the art's cream sky vanishes.
   - Dark mode inverts it and screens it, which gives a moonlit look.

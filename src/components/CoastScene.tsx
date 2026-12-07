@@ -35,17 +35,39 @@ const hash = (a: number, b: number, c: number) => {
   return s - Math.floor(s);
 };
 
-/** Where the artwork lands on screen; must match the CSS framing in styles.css. */
-function placement(width: number, height: number) {
+/** Top of the clifftop foliage, as a fraction of the image height. */
+const FOLIAGE_TOP = 0.46;
+/** Keep at least this much of the viewport height as visible sea when sliding the art down. */
+const MIN_SEA = 0.035;
+
+/**
+ * Where the artwork lands on screen. It is anchored to the bottom, then slid
+ * down (cropping some sea) so the clifftop sits below the last line of content,
+ * but never so far that the sea disappears.
+ */
+function placement(width: number, height: number, contentBottom = 0) {
+  let w: number;
+  let h: number;
   if (width / height < 1) {
-    const w = width * 1.7;
-    const h = (w * IMAGE.height) / IMAGE.width;
-    return { x: 0, y: height - h, w, h };
+    w = width * 1.7;
+    h = (w * IMAGE.height) / IMAGE.width;
+  } else {
+    const fit = Math.max(width / IMAGE.width, height / IMAGE.height);
+    w = IMAGE.width * fit;
+    h = IMAGE.height * fit;
   }
-  const scale = Math.max(width / IMAGE.width, height / IMAGE.height);
-  const w = IMAGE.width * scale;
-  const h = IMAGE.height * scale;
-  return { x: 0, y: height - h, w, h };
+  const y = height - h;
+  const wanted = contentBottom + 12 - (y + FOLIAGE_TOP * h);
+  const room = (1 - HORIZON) * h - MIN_SEA * height;
+  const drop = Math.max(0, Math.min(wanted, room));
+  return { x: 0, y: y + drop, w, h };
+}
+
+/** Bottom of the last block of homepage content, in CSS px. */
+function contentBottom() {
+  const blocks = document.querySelectorAll('main [data-reading]');
+  const last = blocks[blocks.length - 1];
+  return last ? last.getBoundingClientRect().bottom : 0;
 }
 
 export function CoastScene({ reduced, theme }: { reduced: boolean; theme: Theme }) {
@@ -130,7 +152,7 @@ export function CoastScene({ reduced, theme }: { reduced: boolean; theme: Theme 
         scale = nextScale;
         buildAtlas();
       }
-      place = placement(width, height);
+      place = placement(width, height, contentBottom());
 
       // One luminance sample per grid cell.
       const cols = Math.ceil(width / CELL.width);

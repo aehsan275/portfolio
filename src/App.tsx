@@ -253,7 +253,6 @@ function OrganizationMark({ name }: { name: 'waterloo' | 'nexaquanta' }) {
 }
 
 const FEATURED_PROJECTS = ['gpt2-rkt', 'scrabble-solver'] as const;
-const FEATURED_THOUGHTS = ['who-are-we', 'the-more-you-know-the-less-you-do'] as const;
 
 const bioLinks: Record<string, ReactNode> = {
   waterloo: (
@@ -319,10 +318,6 @@ function PortfolioContent({ reduced }: { reduced: boolean }) {
       <section className="home-section" aria-labelledby="projects">
         <SectionLink id="projects" href="/projects" label="projects" />
         <ProjectList ids={FEATURED_PROJECTS} compact />
-      </section>
-      <section className="home-section" aria-labelledby="thoughts">
-        <SectionLink id="thoughts" href="/thoughts" label="thoughts" />
-        <ThoughtList ids={FEATURED_THOUGHTS} />
       </section>
     </main>
   );
