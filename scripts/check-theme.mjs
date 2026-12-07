@@ -104,7 +104,7 @@ export async function checkTheme(browser, base) {
       'charcoal',
       'manual choice survives refresh',
     );
-    await page.goto(base + '/thoughts/who-are-we');
+    await page.goto(base + '/thoughts/why-success-feels-average');
     await ready('charcoal');
     await page.screenshot({ path: '.qa/theme/thought-dark-1440.png', fullPage: true });
     await page.getByRole('button', { name: 'Switch to light mode', exact: true }).focus();

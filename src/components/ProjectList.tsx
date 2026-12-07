@@ -15,8 +15,6 @@ function previewFor(project: Project): Preview | null {
     const { image, imageSize } = project.preview;
     return { image, ...imageSize, screenshot: 'imageKind' in project.preview };
   }
-  if (project.id === 'mm-kinetics')
-    return { image: '/projects/mmkinetics/figure-1.png', width: 1240, height: 792, screenshot: false };
   return null;
 }
 
@@ -162,11 +160,6 @@ export function ProjectList({ ids, compact = false }: { ids?: readonly string[];
               )}
               .
             </p>
-            {!compact && (
-              <div className="project-meta">
-                <p className="technologies">{project.tech.join(' / ')}</p>
-              </div>
-            )}
             <AnimatePresence initial={false}>
               {open && preview && (
                 <motion.figure

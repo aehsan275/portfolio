@@ -12,13 +12,33 @@
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]
+    },
+    {
+      "source": "/coast/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/logos/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/projects/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
     }
   ],
   "redirects": [
     { "source": "/about", "destination": "/", "permanent": true },
-    { "source": "/what-ive-done", "destination": "/experience", "permanent": true },
+    { "source": "/what-ive-done", "destination": "/", "permanent": true },
+    { "source": "/experience", "destination": "/", "permanent": true },
     { "source": "/education", "destination": "/", "permanent": true },
-    { "source": "/projects/kinetics", "destination": "/projects/mm-kinetics", "permanent": true },
+    { "source": "/projects/kinetics", "destination": "/projects", "permanent": true },
+    { "source": "/projects/mm-kinetics", "destination": "/projects", "permanent": true },
     {
       "source": "/projects/scrabble",
       "destination": "/projects/scrabble-solver",
@@ -34,10 +54,5 @@
       "destination": "/thoughts/why-success-feels-average",
       "permanent": true
     }
-  ],
-  "rewrites": [
-    { "source": "/experience", "destination": "/" },
-    { "source": "/projects", "destination": "/" },
-    { "source": "/thoughts", "destination": "/" }
   ]
 }

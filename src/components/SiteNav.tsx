@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { SiteLink } from './SiteLink';
 
 const LINKS = [
@@ -12,8 +12,17 @@ function isActive(path: string, href: string) {
 }
 
 export function SiteNav({ path, actions }: { path: string; actions: ReactNode }) {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 4);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, [path]);
+
   return (
-    <header className="site-header">
+    <header className="site-header" data-scrolled={scrolled || undefined}>
       <nav className="site-nav" aria-label="Primary">
         {LINKS.map((link) => {
           const active = isActive(path, link.href);

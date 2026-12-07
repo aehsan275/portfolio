@@ -1,5 +1,7 @@
 import {
   Fragment,
+  Suspense,
+  lazy,
   useCallback,
   useEffect,
   useRef,
@@ -12,6 +14,7 @@ import { localProjects, profile, thoughts } from './data';
 import { CoastScene } from './components/CoastScene';
 import { CommandPalette } from './components/CommandPalette';
 import { DotBackground } from './components/DotBackground';
+import { GitHubIcon } from './components/GitHubIcon';
 import { ProjectList } from './components/ProjectList';
 import { SiteLink } from './components/SiteLink';
 import { SiteNav } from './components/SiteNav';
@@ -20,6 +23,33 @@ import { useTheme } from './useTheme';
 import { pageMetadata, pageStructuredData } from './metadata';
 import './styles/daisy.css';
 import './styles.css';
+
+const ScrabbleSolver = lazy(() =>
+  import('./components/ScrabbleSolver').then((m) => ({ default: m.ScrabbleSolver })),
+);
+
+function LazyScrabbleSolver() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!mounted) {
+    return (
+      <div className="scrabble-widget">
+        <p className="scrabble-empty">loading solver…</p>
+      </div>
+    );
+  }
+  return (
+    <Suspense
+      fallback={
+        <div className="scrabble-widget">
+          <p className="scrabble-empty">loading solver…</p>
+        </div>
+      }
+    >
+      <ScrabbleSolver />
+    </Suspense>
+  );
+}
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(
@@ -82,15 +112,16 @@ function Name({ reduced }: { reduced: boolean }) {
           if (!dragged.current) flip();
         }}
       >
-        <AnimatePresence initial={false}>
+        <AnimatePresence mode="wait" initial={false}>
           {shown === 'english' ? (
             <motion.span
               key="english"
               className="name-english"
               aria-hidden="true"
-              initial={{ opacity: 0, y: 6 }}
+              initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             >
               abdullah<span className="name-dot">.</span>
             </motion.span>
@@ -101,9 +132,10 @@ function Name({ reduced }: { reduced: boolean }) {
               lang="ur"
               dir="rtl"
               aria-hidden="true"
-              initial={{ opacity: 0, y: 6 }}
+              initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             >
               عبداللہ
             </motion.span>
@@ -256,13 +288,15 @@ const FEATURED_PROJECTS = ['gpt2-rkt', 'scrabble-solver'] as const;
 
 const bioLinks: Record<string, ReactNode> = {
   waterloo: (
-    <SiteLink
-      className="d-link organization-name marker-link marker-link--waterloo"
-      href="https://uwaterloo.ca/"
-    >
-      <OrganizationMark name="waterloo" />
-      uwaterloo
-    </SiteLink>
+    <span className="d-tooltip d-tooltip-top bio-tip" data-tip="(class of 2031)">
+      <SiteLink
+        className="d-link organization-name marker-link marker-link--waterloo"
+        href="https://uwaterloo.ca/"
+      >
+        <OrganizationMark name="waterloo" />
+        uwaterloo
+      </SiteLink>
+    </span>
   ),
   nexaquanta: (
     <SiteLink
@@ -272,6 +306,20 @@ const bioLinks: Record<string, ReactNode> = {
       <OrganizationMark name="nexaquanta" />
       nexaquanta
     </SiteLink>
+  ),
+  agents: (
+    <span className="d-tooltip d-tooltip-top bio-tip" data-tip="(summer 26)">
+      <span className="bio-term" tabIndex={0}>
+        agents
+      </span>
+    </span>
+  ),
+  rag: (
+    <span className="d-tooltip d-tooltip-top bio-tip" data-tip="(summer 25)">
+      <span className="bio-term" tabIndex={0}>
+        rag
+      </span>
+    </span>
   ),
   gpt2: (
     <SiteLink className="d-link" href="https://gpt2-rkt.vercel.app/?from=abdullah">
@@ -347,17 +395,8 @@ type WriteupSection = {
   id?: string;
   label?: string;
   paragraphs: readonly string[];
-  equations?: readonly { expression: string; note: string; afterParagraph?: number }[];
-  image?: string;
-  imageSize?: { width: number; height: number };
-  imageAlt?: string;
-  imageKind?: string;
+  interactive?: 'scrabble-solver';
   caption?: string;
-  afterImage?: readonly string[];
-  secondImage?: string;
-  secondImageSize?: { width: number; height: number };
-  secondImageAlt?: string;
-  secondCaption?: string;
 };
 
 function ProjectWriteup({
@@ -367,134 +406,67 @@ function ProjectWriteup({
   subtitle: string;
   sections: readonly WriteupSection[];
 }) {
-  const sectionIds = ['reaction', 'fitting', 'ml-workflow', 'results', 'bugs'];
-  const sectionLabels = ['reaction', 'fitting', 'ml', 'results', 'bugs'];
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [viewedImage, setViewedImage] = useState<{
-    src: string;
-    alt: string;
-    screenshot: boolean;
-  } | null>(null);
+  const resolvedIds = sections.map(
+    (section) => section.id ?? section.title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+  );
+  const [activeId, setActiveId] = useState(resolvedIds[0] ?? '');
   useEffect(() => {
-    if (viewedImage && dialog.current && !dialog.current.open) dialog.current.showModal();
-  }, [viewedImage]);
-  const openImage = (src: string, alt: string, screenshot = false) => {
-    setViewedImage({ src, alt, screenshot });
-  };
+    const targets = resolvedIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    if (targets.length === 0 || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]?.target.id) {
+          setActiveId(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-80px 0px -65% 0px', threshold: 0 },
+    );
+    targets.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [sections]);
   return (
     <div className="project-writeup">
       {subtitle && <p className="writeup-subtitle">{subtitle}</p>}
-      <nav className="writeup-nav" aria-label="On this page">
-        {sections.map((section, index) => (
-          <SiteLink
-            className="d-link"
-            key={section.title}
-            href={`#${section.id ?? sectionIds[index]}`}
-          >
-            {section.label ?? sectionLabels[index]}
-          </SiteLink>
-        ))}
-      </nav>
-      {sections.map((section, index) => (
-        <section className="writeup-section" key={section.title}>
-          <h2 id={section.id ?? sectionIds[index]} tabIndex={-1}>
-            {section.title}
-          </h2>
-          {section.paragraphs.map((paragraph, index) => {
-            const equations = section.equations?.filter(
-              (equation) => equation.afterParagraph === index + 1,
-            );
+      <aside className="writeup-toc" aria-label="On this page">
+        <nav className="writeup-nav" aria-label="On this page">
+          {sections.map((section, index) => {
+            const id = resolvedIds[index];
+            const active = activeId === id;
             return (
-              <Fragment key={paragraph}>
-                <p>{paragraph}</p>
-                {equations?.length ? (
-                  <div className="equation-block" aria-label="equations">
-                    {equations.map((equation) => (
-                      <div className="equation-row" key={equation.expression}>
-                        <span className="equation-expression">{equation.expression}</span>
-                        <span className="equation-note">{equation.note}</span>
-                      </div>
-                    ))}
-                  </div>
-                ) : null}
-              </Fragment>
+              <SiteLink
+                className="writeup-nav-link"
+                key={section.title}
+                href={`#${id}`}
+                data-active={active || undefined}
+                onClick={() => setActiveId(id)}
+              >
+                {section.label ?? section.title}
+              </SiteLink>
             );
           })}
-          {section.image && (
-            <figure>
-              <button
-                type="button"
-                className="screenshot-link"
-                aria-label={`enlarge ${section.imageKind === 'screenshot' ? 'scrabble solver screenshot' : section.title + ' chart'}`}
-                onClick={() =>
-                  openImage(
-                    section.image!,
-                    section.imageAlt ?? '',
-                    section.imageKind === 'screenshot',
-                  )
-                }
-              >
-                <img
-                  src={section.image}
-                  {...section.imageSize}
-                  alt={section.imageAlt ?? ''}
-                  loading="lazy"
-                  className={section.imageKind === 'screenshot' ? 'writeup-screenshot' : undefined}
-                />
-              </button>
-              {section.caption && <figcaption>{section.caption}</figcaption>}
-            </figure>
-          )}
-          {section.afterImage?.map((paragraph) => (
+        </nav>
+      </aside>
+      {sections.map((section, index) => (
+        <section className="writeup-section" key={section.title}>
+          <h2 id={resolvedIds[index]} tabIndex={-1}>
+            {section.title}
+          </h2>
+          {section.paragraphs.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
-          {section.secondImage && (
-            <figure>
-              <button
-                type="button"
-                className="screenshot-link"
-                aria-label="enlarge bootstrap distributions and parameter correlation chart"
-                onClick={() => openImage(section.secondImage!, section.secondImageAlt ?? '')}
-              >
-                <img
-                  src={section.secondImage}
-                  {...section.secondImageSize}
-                  alt={section.secondImageAlt ?? ''}
-                  loading="lazy"
-                />
-              </button>
-              {section.secondCaption && <figcaption>{section.secondCaption}</figcaption>}
+          {section.interactive === 'scrabble-solver' && (
+            <figure className="writeup-interactive">
+              <LazyScrabbleSolver />
+              {section.caption && <figcaption>{section.caption}</figcaption>}
             </figure>
           )}
         </section>
       ))}
-      <dialog
-        ref={dialog}
-        className="image-viewer"
-        aria-label="Enlarged image"
-        onClose={() => setViewedImage(null)}
-      >
-        <div className="image-viewer-toolbar">
-          <button
-            type="button"
-            className="image-viewer-close"
-            aria-label="close image viewer"
-            onClick={() => dialog.current?.close()}
-            autoFocus
-          >
-            ×
-          </button>
-        </div>
-        {viewedImage && (
-          <div className="image-viewer-content">
-            <img
-              src={viewedImage.src}
-              alt={viewedImage.alt}
-              className={viewedImage.screenshot ? 'writeup-screenshot' : undefined}
-            />
-          </div>
-        )}
-      </dialog>
     </div>
   );
 }
@@ -534,17 +506,21 @@ function DetailPage({ detail }: { detail: NonNullable<ReturnType<typeof getDetai
   return (
     <main id="main" className="inner-page portfolio-details detail-entry" tabIndex={-1}>
       <SiteLink ref={topBack} className="d-link detail-back" href={backHref}>
+        <span className="detail-back-arrow" aria-hidden="true">
+          ←
+        </span>{' '}
         back
       </SiteLink>
       <div className="detail-title" data-reading>
         <h1 tabIndex={-1}>{detail.title}</h1>
         {'repository' in detail && detail.repository && (
           <SiteLink
-            className="d-link project-source"
+            className="project-source project-github"
             href={detail.repository}
             aria-label={`${detail.title} on github`}
+            title="View on GitHub"
           >
-            github ↗
+            <GitHubIcon />
           </SiteLink>
         )}
       </div>
@@ -569,6 +545,9 @@ function DetailPage({ detail }: { detail: NonNullable<ReturnType<typeof getDetai
       </div>
       {showBottomBack && (
         <SiteLink className="d-link detail-back detail-back--end" href={backHref}>
+          <span className="detail-back-arrow" aria-hidden="true">
+            ←
+          </span>{' '}
           back
         </SiteLink>
       )}
@@ -602,7 +581,8 @@ function readLocation(): Location {
     '/what-ive-done': '/',
     '/experience': '/',
     '/education': '/',
-    '/projects/kinetics': '/projects/mm-kinetics',
+    '/projects/kinetics': '/projects',
+    '/projects/mm-kinetics': '/projects',
     '/projects/scrabble': '/projects/scrabble-solver',
     '/projects/flashcards': '/projects',
     '/projects/flashcards-app': '/projects',
@@ -616,7 +596,7 @@ function readLocation(): Location {
     '#experience': '/',
     '#projects': '/projects',
     '#thoughts': '/thoughts',
-    '#project-kinetics': '/projects/mm-kinetics',
+    '#project-kinetics': '/projects',
     '#project-scrabble': '/projects/scrabble-solver',
     '#project-flashcards': '/projects',
     '#project-flashcards-app': '/projects',

@@ -44,7 +44,7 @@ export function pageMetadata(path: string) {
     '/projects': {
       title: 'Projects | Abdullah Ehsan',
       description:
-        'Software projects by Abdullah Ehsan: a GPT-2 inference engine in Racket, enzyme kinetics fitting, and a Scrabble solver.',
+        'Software projects by Abdullah Ehsan: a GPT-2 inference engine in Racket and a Scrabble solver.',
     },
     '/thoughts': {
       title: 'Thoughts | Abdullah Ehsan',
@@ -52,7 +52,6 @@ export function pageMetadata(path: string) {
     },
   };
   const metadataLabels: Record<string, string> = {
-    '/projects/mm-kinetics': 'MM Kinetics',
     '/projects/scrabble-solver': 'Scrabble Solver',
   };
   const page = detail

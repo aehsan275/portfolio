@@ -4,7 +4,7 @@
 @plugin 'daisyui' {
   themes: false;
   prefix: 'd-';
-  include: properties, link;
+  include: properties, link, tooltip;
   logs: false;
 }
 @plugin 'daisyui/theme' {

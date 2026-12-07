@@ -165,11 +165,11 @@ try {
     ['/projects', '/projects'],
     ['/thoughts', '/thoughts'],
     ['/#projects', '/projects'],
-    ['/projects/kinetics', '/projects/mm-kinetics'],
+    ['/projects/kinetics', '/projects'],
     ['/projects/scrabble', '/projects/scrabble-solver'],
     ['/projects/flashcards-app', '/projects'],
     ['/projects/rag', '/projects'],
-    ['/projects#project-kinetics', '/projects/mm-kinetics'],
+    ['/projects#project-kinetics', '/projects'],
     ['/#project-scrabble', '/projects/scrabble-solver'],
     ['/#project-gpt2-rkt', '/#project-gpt2-rkt'],
     ['/projects#project-gpt2-rkt', '/#project-gpt2-rkt'],
@@ -186,10 +186,6 @@ try {
   await ready();
   await page.waitForFunction(() => document.activeElement.id === 'projects');
   await page.evaluate(() => window.scrollBy({ top: -300, behavior: 'instant' }));
-  const kinetics = page.getByRole('article', { name: 'mm kinetics', exact: true });
-  await kinetics.getByRole('link', { name: 'mm kinetics', exact: true }).hover();
-  assert.equal(await page.locator('.project-preview:visible').count(), 0);
-  assert.equal(await kinetics.locator('.project-preview').count(), 0);
 
   for (const [name, image] of [
     ['gpt-2 in racket λ', '/projects/gpt2-rkt/recorded-run.png'],
@@ -216,11 +212,8 @@ try {
     assert.equal(await preview.isVisible(), false, 'Escape dismisses the preview until re-entry');
   }
   for (const [collection, id, images, paragraphs] of [
-    ['projects', 'mm-kinetics', 5, null],
-    ['projects', 'scrabble-solver', 1, null],
+    ['projects', 'scrabble-solver', 0, null],
     ['thoughts', 'why-success-feels-average', null, 3],
-    ['thoughts', 'the-more-you-know-the-less-you-do', null, 7],
-    ['thoughts', 'who-are-we', null, 9],
   ]) {
     const index = base + '/#' + collection;
     const path = '/' + collection + '/' + id;
@@ -252,7 +245,7 @@ try {
     await page.waitForFunction((id) => document.activeElement.id === id, collection);
   }
   await page.setViewportSize({ width: 832, height: 950 });
-  await page.goto(base + '/thoughts/the-more-you-know-the-less-you-do');
+  await page.goto(base + '/thoughts/why-success-feels-average');
   await ready();
   const articleBackLinks = page.locator('main').getByRole('link', { name: 'back', exact: true });
   const endBack = page.locator('.detail-back--end');
@@ -272,11 +265,6 @@ try {
   await endBack.waitFor({ state: 'hidden' });
   assert.equal(await articleBackLinks.count(), 1);
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(base + '/projects/mm-kinetics');
-  await page.getByRole('button', { name: 'enlarge starting with the reaction chart' }).click();
-  await page.getByRole('dialog', { name: 'Enlarged image' }).waitFor();
-  await page.keyboard.press('Escape');
-  await page.getByRole('dialog', { name: 'Enlarged image' }).waitFor({ state: 'hidden' });
   for (const path of [
     '/not-a-page',
     '/projects/unknown',

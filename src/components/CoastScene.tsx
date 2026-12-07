@@ -36,7 +36,7 @@ const hash = (a: number, b: number, c: number) => {
 };
 
 /** Top of the clifftop foliage, as a fraction of the image height. */
-const FOLIAGE_TOP = 0.46;
+const FOLIAGE_TOP = 0.44;
 /** Keep at least this much of the viewport height as visible sea when sliding the art down. */
 const MIN_SEA = 0.035;
 
@@ -57,17 +57,20 @@ function placement(width: number, height: number, contentBottom = 0) {
     h = IMAGE.height * fit;
   }
   const y = height - h;
-  const wanted = contentBottom + 12 - (y + FOLIAGE_TOP * h);
+  const wanted = contentBottom + 16 - (y + FOLIAGE_TOP * h);
   const room = (1 - HORIZON) * h - MIN_SEA * height;
   const drop = Math.max(0, Math.min(wanted, room));
   return { x: 0, y: y + drop, w, h };
 }
 
-/** Bottom of the last block of homepage content, in CSS px. */
+/** Bottom of the last block of homepage content (including the raised footer), in CSS px. */
 function contentBottom() {
-  const blocks = document.querySelectorAll('main [data-reading]');
-  const last = blocks[blocks.length - 1];
-  return last ? last.getBoundingClientRect().bottom : 0;
+  let max = 0;
+  for (const element of document.querySelectorAll<HTMLElement>('main [data-reading], .site-footer')) {
+    const rect = element.getBoundingClientRect();
+    if (rect.height > 0 && rect.bottom > max) max = rect.bottom;
+  }
+  return max;
 }
 
 export function CoastScene({ reduced, theme }: { reduced: boolean; theme: Theme }) {
@@ -89,7 +92,6 @@ export function CoastScene({ reduced, theme }: { reduced: boolean; theme: Theme 
     const ctx = canvas.getContext('2d');
     const paint = paintCanvas.getContext('2d');
     if (!ctx || !paint) return;
-    const art: HTMLImageElement = img;
 
     const style = getComputedStyle(canvas);
     const ink = style.getPropertyValue('--coast-ink').trim() || '#4a4743';
@@ -141,8 +143,8 @@ export function CoastScene({ reduced, theme }: { reduced: boolean; theme: Theme 
       masks.some((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
 
     const layout = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
+      width = paintCanvas.clientWidth || window.innerWidth;
+      height = paintCanvas.clientHeight || window.innerHeight;
       const nextScale = window.devicePixelRatio || 1;
       for (const layer of [canvas, paintCanvas]) {
         layer.width = Math.round(width * nextScale);
@@ -171,21 +173,29 @@ export function CoastScene({ reduced, theme }: { reduced: boolean; theme: Theme 
       const pixels = samplerContext.getImageData(0, 0, cols, rows).data;
 
       masks = Array.from(
-        document.querySelectorAll<HTMLElement>('[data-reading], .site-header, .site-footer'),
+        document.querySelectorAll<HTMLElement>('[data-reading], .home-section, .site-header, .site-footer'),
         (element) => {
           const rect = element.getBoundingClientRect();
           return { left: rect.left - 10, right: rect.right + 10, top: rect.top - 8, bottom: rect.bottom + 8 };
         },
       );
 
-      // The art itself, at full strength. Where it doesn't reach the top (portrait screens),
-      // extend its sky colour upward so there's no lighter band behind the navbar.
+      // The art itself, at full strength. Where it doesn't reach the top (portrait or tall screens),
+      // feather only its top edge so it melts into the page background without a seam.
       paint.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
-      if (place.y > 0) {
-        paint.fillStyle = skyColour();
-        paint.fillRect(0, 0, paintCanvas.width, Math.ceil(place.y * scale) + 1);
-      }
       paint.drawImage(img, place.x * scale, place.y * scale, place.w * scale, place.h * scale);
+      if (place.y > 0) {
+        const feather = Math.min(60, place.h * 0.12);
+        paint.save();
+        paint.globalCompositeOperation = 'destination-out';
+        const gradient = paint.createLinearGradient(0, place.y * scale, 0, (place.y + feather) * scale);
+        gradient.addColorStop(0, 'rgba(0, 0, 0, 1)');
+        gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        paint.fillStyle = gradient;
+        paint.fillRect(0, Math.floor(place.y * scale) - 1, paintCanvas.width, Math.ceil(feather * scale) + 2);
+        paint.restore();
+      }
+
       // Keep a still copy so the sea can be re-drawn with a ripple each frame.
       base.width = paintCanvas.width;
       base.height = paintCanvas.height;
@@ -221,20 +231,6 @@ export function CoastScene({ reduced, theme }: { reduced: boolean; theme: Theme 
       motes = Array.from({ length: moteCount }, () => spawn(Math.random()));
       canvas.dataset.cells = String(sea.length + canopy.length);
     };
-
-    // Average colour of the art's top strip (its empty sky).
-    let sky = '';
-    function skyColour() {
-      if (sky) return sky;
-      const probe = document.createElement('canvas');
-      probe.width = 1;
-      probe.height = 1;
-      const probeContext = probe.getContext('2d', { willReadFrequently: true })!;
-      probeContext.drawImage(art, 0, 0, art.naturalWidth, art.naturalHeight * 0.04, 0, 0, 1, 1);
-      const [r, g, b] = probeContext.getImageData(0, 0, 1, 1).data;
-      sky = `rgb(${r} ${g} ${b})`;
-      return sky;
-    }
 
     function spawn(age = 0): Mote {
       const u = Math.random() * 0.9;
@@ -393,7 +389,7 @@ export function CoastScene({ reduced, theme }: { reduced: boolean; theme: Theme 
     document.addEventListener('visibilitychange', play, { signal });
     window.addEventListener('resize', relayout, { signal });
     const observer = new ResizeObserver(relayout);
-    document.querySelectorAll('[data-reading], .site-footer').forEach((element) => observer.observe(element));
+    document.querySelectorAll('[data-reading], .home-section, .site-footer').forEach((element) => observer.observe(element));
 
     layout();
     start = performance.now();

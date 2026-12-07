@@ -36,7 +36,6 @@ export function DotBackground({
     const style = getComputedStyle(canvas);
     const token = (name: string) => style.getPropertyValue(name).trim();
     const gridInk = token('--grid-ink');
-    const bannerInk = token('--ornament-gold');
     const font = token('--font-mono');
     const fontRequest = `10px ${font}`;
     const desktop = matchMedia('(min-width: 1024px)');
@@ -57,7 +56,6 @@ export function DotBackground({
     let fieldOpacity = 0;
     let textOpacity = 0;
     let pattern: CanvasPattern | null = null;
-    let bannerDots: { row: number; first: number; last: number } | null = null;
     let regions: Bounds[] = [];
     let pointer: Point | null = null;
     let trail: TrailPoint[] = [];
@@ -155,8 +153,6 @@ export function DotBackground({
       ctx.fillStyle = gridInk;
       for (let row = firstRow; row < lastRow; row++) {
         for (let col = firstCol; col < lastCol; col++) {
-          if (bannerDots?.row === row && col >= bannerDots.first && col <= bannerDots.last)
-            continue;
           const left = col * cellWidth;
           const top = row * cellHeight;
           const centerX = left + dotX;
@@ -199,35 +195,6 @@ export function DotBackground({
       if (frame) return;
       canvas.dataset.running = 'true';
       frame = requestAnimationFrame(drawHover);
-    };
-
-    const drawBanner = (bounds: DOMRect, paint: CanvasRenderingContext2D) => {
-      const banner = document.querySelector<SVGSVGElement>('.banner-inner');
-      if (!banner) return;
-      const rail = banner.getBoundingClientRect();
-      const left = (rail.left - bounds.left) * scale;
-      const right = (rail.right - bounds.left) * scale;
-      const first = Math.ceil((left - dotX) / cellWidth);
-      const last = Math.floor((right - dotX) / cellWidth);
-      const row = Math.round(((rail.top - bounds.top + 26) * scale - dotY) / cellHeight);
-      bannerDots = { row, first, last };
-      const y = row * cellHeight + dotY;
-      const center = (((first + last) / 2) * cellWidth + dotX) / scale;
-      banner.style.setProperty(
-        '--banner-shift-x',
-        `${center - (rail.left - bounds.left + rail.width / 2)}px`,
-      );
-      banner.style.setProperty('--banner-shift-y', `${y / scale - (rail.top - bounds.top + 26)}px`);
-
-      paint.save();
-      paint.fillStyle = bannerInk;
-      paint.globalAlpha = 0.95;
-      for (let col = first; col <= last; col++) {
-        paint.beginPath();
-        paint.arc(col * cellWidth + dotX, y, Math.max(1, 1.1 * scale), 0, Math.PI * 2);
-        paint.fill();
-      }
-      paint.restore();
     };
 
     const layout = () => {
@@ -295,7 +262,6 @@ export function DotBackground({
       }
       paint.fill();
       paint.restore();
-      drawBanner(bounds, paint);
       paint.globalAlpha = 1;
 
       cancelAnimationFrame(frame);

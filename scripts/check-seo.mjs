@@ -27,11 +27,9 @@ assert(!notFound.includes('rel="canonical"'), '404 should not declare a canonica
 const essay = read('thoughts/why-success-feels-average/index.html');
 assert(essay.includes('property="og:type" content="article"'), 'essay Open Graph type is missing');
 assert(essay.includes('"@type":"BlogPosting"') && essay.includes('"image":"https://abdullahehsan.vercel.app/social-preview.png"'), 'essay article image structured data is missing');
-const kinetics = read('projects/mm-kinetics/index.html');
 const scrabble = read('projects/scrabble-solver/index.html');
-assert(kinetics.includes('<title>MM Kinetics | Abdullah Ehsan</title>'), 'MM Kinetics metadata title is missing');
 assert(scrabble.includes('<title>Scrabble Solver | Abdullah Ehsan</title>'), 'Scrabble Solver metadata title is missing');
-assert(kinetics.includes('"image":"https://abdullahehsan.vercel.app/projects/mmkinetics/figure-1.png"'), 'project image structured data is missing');
+assert(scrabble.includes('"image":"https://abdullahehsan.vercel.app/projects/scrabble/solver.jpg"'), 'project image structured data is missing');
 
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 assert(urls.length > 0, 'sitemap contains no URLs');
@@ -42,9 +40,9 @@ assert(sitemap.includes('xmlns:image="http://www.google.com/schemas/sitemap-imag
 assert((sitemap.match(/<image:image>/g) ?? []).length > 0, 'sitemap contains no image entries');
 assert(feed.includes('<feed xmlns="http://www.w3.org/2005/Atom">'), 'Atom feed root is missing');
 assert((feed.match(/<entry>/g) ?? []).length > 0, 'Atom feed contains no entries');
-assert((feed.match(/<id>https:\/\/abdullahehsan\.vercel\.app\/thoughts\//g) ?? []).length === 3, 'Atom feed entry URLs are incomplete');
+assert((feed.match(/<id>https:\/\/abdullahehsan\.vercel\.app\/thoughts\//g) ?? []).length === 1, 'Atom feed entry URLs are incomplete');
 assert(feed.includes('<author><name>Abdullah Ehsan</name><uri>https://abdullahehsan.vercel.app/</uri></author>'), 'Atom feed author metadata is missing');
-assert((feed.match(/<category term="Thoughts" \/>/g) ?? []).length === 3, 'Atom feed entry categories are incomplete');
+assert((feed.match(/<category term="Thoughts" \/>/g) ?? []).length === 1, 'Atom feed entry categories are incomplete');
 
 for (const file of ['robots.txt', 'sitemap.xml', 'feed.xml', 'favicon.svg', 'google837f3b5850b43614.html']) {
   assert(fs.existsSync(distPath(file)), `static SEO endpoint is missing: ${file}`);
