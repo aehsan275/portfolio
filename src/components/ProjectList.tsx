@@ -39,7 +39,6 @@ function PreviewImage({ preview }: { preview: Preview }) {
 export function ProjectList({ ids, compact = false }: { ids?: readonly string[]; compact?: boolean } = {}) {
   const shown = ids ? ids.flatMap((id) => projects.filter((project) => project.id === id)) : projects;
   const [active, setActive] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState<string | null>(null);
   const x = useMotionValue(-9999);
   const y = useMotionValue(-9999);
   const springX = useSpring(x, { stiffness: 520, damping: 40, mass: 0.6 });
@@ -84,14 +83,19 @@ export function ProjectList({ ids, compact = false }: { ids?: readonly string[];
     <>
       {shown.map((project) => {
         const preview = previewFor(project);
-        const open = expanded === project.id;
         const enter = (event: PointerEvent<HTMLAnchorElement>) => {
           if (!preview || event.pointerType !== 'mouse') return;
           place(event.clientX, event.clientY, preview, active === null);
           setActive(project.id);
         };
         const focus = (event: FocusEvent<HTMLAnchorElement>) => {
-          if (!preview || !event.currentTarget.matches(':focus-visible')) return;
+          if (
+            !preview ||
+            !event.currentTarget.matches(':focus-visible') ||
+            (typeof matchMedia !== 'undefined' && !matchMedia('(hover: hover)').matches)
+          ) {
+            return;
+          }
           const rect = event.currentTarget.getBoundingClientRect();
           place(rect.right, rect.top, preview, true);
           setActive(project.id);
@@ -132,21 +136,6 @@ export function ProjectList({ ids, compact = false }: { ids?: readonly string[];
                   <GitHubIcon />
                 </SiteLink>
               )}
-              {preview && (
-                <motion.button
-                  type="button"
-                  className="project-preview-toggle"
-                  aria-expanded={open}
-                  aria-label={`${open ? 'Hide' : 'Show'} preview of ${project.title}`}
-                  onClick={() => setExpanded(open ? null : project.id)}
-                  whileTap={{ scale: 0.9 }}
-                  animate={{ rotate: open ? 180 : 0 }}
-                >
-                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="m4 6 4 4 4-4" />
-                  </svg>
-                </motion.button>
-              )}
             </div>
             <p className="project-description">
               {project.description}
@@ -160,19 +149,6 @@ export function ProjectList({ ids, compact = false }: { ids?: readonly string[];
               )}
               .
             </p>
-            <AnimatePresence initial={false}>
-              {open && preview && (
-                <motion.figure
-                  className="project-inline-preview"
-                  aria-hidden="true"
-                  initial={{ opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                >
-                  <PreviewImage preview={preview} />
-                </motion.figure>
-              )}
-            </AnimatePresence>
           </motion.article>
         );
       })}
