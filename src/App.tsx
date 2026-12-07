@@ -12,7 +12,6 @@ import {
 import { AnimatePresence, MotionConfig, motion, useInView } from 'motion/react';
 import { localProjects, profile, thoughts } from './data';
 import { CoastScene } from './components/CoastScene';
-import { CommandPalette } from './components/CommandPalette';
 import { DotBackground } from './components/DotBackground';
 import { GitHubIcon } from './components/GitHubIcon';
 import { ProjectList } from './components/ProjectList';
@@ -753,43 +752,36 @@ export default function App({ initialPath }: { initialPath?: string } = {}) {
         <SiteNav
           path={route.path}
           actions={
-            <>
-              <CommandPalette
-                onNavigate={go}
-                onToggleTheme={toggleTheme}
-                themeLabel={theme === 'paper' ? 'switch to dark mode' : 'switch to light mode'}
-              />
-              <button
-                className="d-btn d-btn-link theme-toggle"
-                type="button"
-                aria-label={theme === 'paper' ? 'Switch to dark mode' : 'Switch to light mode'}
-                title={theme === 'paper' ? 'Switch to dark mode' : 'Switch to light mode'}
-                aria-pressed={theme === 'charcoal'}
-                onClick={toggleTheme}
+            <button
+              className="d-btn d-btn-link theme-toggle"
+              type="button"
+              aria-label={theme === 'paper' ? 'Switch to dark mode' : 'Switch to light mode'}
+              title={theme === 'paper' ? 'Switch to dark mode' : 'Switch to light mode'}
+              aria-pressed={theme === 'charcoal'}
+              onClick={toggleTheme}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.35"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.35"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  {theme === 'paper' ? (
-                    <>
-                      <path d="M19.8 14.5A8.2 8.2 0 0 1 9.5 4.2a8.3 8.3 0 1 0 10.3 10.3Z" />
-                      <path d="m17.5 3 .5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5 1.5-.5Z" strokeWidth="1" />
-                    </>
-                  ) : (
-                    <>
-                      <circle cx="12" cy="12" r="4" />
-                      <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42" />
-                    </>
-                  )}
-                </svg>
-              </button>
-            </>
+                {theme === 'paper' ? (
+                  <>
+                    <path d="M19.8 14.5A8.2 8.2 0 0 1 9.5 4.2a8.3 8.3 0 1 0 10.3 10.3Z" />
+                    <path d="m17.5 3 .5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5 1.5-.5Z" strokeWidth="1" />
+                  </>
+                ) : (
+                  <>
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42" />
+                  </>
+                )}
+              </svg>
+            </button>
           }
         />
         <motion.div
