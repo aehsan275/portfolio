@@ -6,7 +6,7 @@ Abdullah Ehsan’s web portfolio gives hiring engineers a quick overview of his 
 
 ## Homepage
 
-A centered introduction on the left alternates Abdullah’s English and Urdu names. The right column groups previously, studying, and projects. Nexaquanta, Waterloo, and project names share the same size and weight. MM Kinetics and Scrabble Solver are featured; “more projects” opens the separate Projects page. Contact links include the visible email address, GitHub, LinkedIn, X, and Cal.com. The intro explicitly seeks summer 2027 internships. Project summaries describe behavior rather than listing topics.
+The homepage shows Abdullah’s name (tap it to switch between English and Urdu, or drag and fling it), what he studies and where he worked previously, then projects and thoughts. Hovering a project shows a preview that follows the cursor; on touch, a chevron expands it inline. Thought titles link to their pages. A command menu (⌘K, Ctrl-K, `/` or the search button) jumps anywhere, copies the email and switches theme. Contacts are in the footer. Experience and the internship line are not shown; /experience and /what-ive-done resolve to the homepage.
 
 ## Interaction
 
@@ -18,7 +18,7 @@ Top navigation contains about (/), experience (/experience), projects (/projects
 
 ## Stack
 
-React 19, TypeScript, Vite, Tailwind CSS 4, daisyUI 5, self-hosted fonts, and Playwright browser checks. No routing or animation dependency is added.
+React 19, TypeScript, Vite, Tailwind CSS 4, daisyUI 5, `motion` (motion/react) for interaction animation, self-hosted fonts (Inter, Geist Mono, Noto Nastaliq Urdu), and Playwright browser checks. No routing dependency is added.
 
 ## Approved content
 

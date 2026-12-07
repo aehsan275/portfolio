@@ -2,7 +2,7 @@
 
 ## Direction
 
-A handcrafted, minimal, warm personal homepage. The desktop composition is two columns: centered identity on the left, a short labeled overview on the right, separated by a fine rule. Experience leads in reading order without giving the company name an oversized heading. Project links remain on the right. No cards, project images, skyline, celestial scene, game, chapter scrolling, or large navigation bar.
+A handcrafted, minimal, warm personal homepage. The desktop composition is two columns: centered identity on the left, a short labeled overview on the right, separated by a fine rule. Experience leads in reading order without giving the company name an oversized heading. Project links remain on the right. No cards, skyline, celestial scene, game, chapter scrolling, or large navigation bar. Project images appear only as hover or tap previews.
 
 ## Color and material
 
@@ -20,7 +20,7 @@ Both themes share the same layout, type, glyph lattice, and seeded motif descrip
 
 ## Typography and hierarchy
 
-Self-hosted Literata gives the name and linked names their character; Manrope handles descriptions and group labels. Noto Nastaliq Urdu supports the alternating name. Only Abdullah’s name is display-sized. Nexaquanta, Waterloo, and project names use the shared 24px serif summary-link style. Body text remains at least 16px; project descriptors use the same 16px body size; navigation and all footer contacts use 17px serif type. Links have fine brick-red underlines, clear hover feedback, and visible keyboard outlines.
+Self-hosted Inter is the single reading face for the name, headings, links and body; Geist Mono handles small technical labels (the dot lattice, equations, command-menu groups and shortcuts). Noto Nastaliq Urdu supports the alternating name. New UI reuses these three faces through `--font-reading`, `--font-mono` and the Nastaliq family; no other fonts are loaded. Only Abdullah’s name is display-sized. Nexaquanta, Waterloo, and project names use the shared 24px serif summary-link style. Body text remains at least 16px; project descriptors use the same 16px body size; navigation and all footer contacts use 17px serif type. Links have fine brick-red underlines, clear hover feedback, and visible keyboard outlines.
 
 ## Layout
 
@@ -30,7 +30,20 @@ Spacing follows content, without viewport-height sections or a fixed footer. Mai
 
 ## Motion
 
-The name crossfades between English and Urdu over 12 seconds with stable dimensions. Its accessible identity remains Abdullah Ehsan. Reduced motion keeps the English name static.
+The name swaps between English and Urdu every 6 seconds (opacity plus a 6px rise, 180ms ease-out) and on click, tap or Enter. It only cycles while on screen and while the tab is visible, keeps a stable height, and can be dragged and flung; it springs back to place. Its accessible identity remains Abdullah Ehsan. Reduced motion keeps the English name static and disables dragging.
+
+## Playful homepage
+
+Guided by ibelick/skills (baseline-ui, fixing-motion-performance, improve-ui). Interaction uses `motion/react`; everything animates only transform and opacity, interaction feedback stays at or under 200ms with ease-out, and `MotionConfig reducedMotion="user"` honours reduced motion.
+
+- The homepage is the name, studying/previously, projects and thoughts. Contacts live only in the shared footer.
+- Organization marks wiggle once (rotate and scale) on hover, focus or tap.
+- Project titles press down slightly on tap. On fine pointers a single 240px preview card follows the cursor with a spring and fades in over 150ms; on touch a chevron expands an inline preview. mm kinetics previews its first figure.
+- Thought titles reveal an arrow and the muted summary darkens on hover or focus; on touch the arrow is always visible.
+- A ⌘K / Ctrl-K or `/` command menu (also a search button beside the theme toggle) jumps to projects and thoughts, copies the email, opens profiles and switches theme. It is built on the native `<dialog>` with a combobox and listbox.
+- Route changes fade in with a 4px rise over 160ms; the first load does not animate.
+
+Deliberate deviations from baseline-ui: the site keeps its own CSS classes and tokens instead of `cn`/`clsx`/`tailwind-merge`, and the command menu uses the native dialog already used by the image viewer instead of adding Radix or Base UI.
 
 Desktop pointer movement darkens fixed cells along its recent path with colons, pluses, and stars. The bounded trail fades within 900ms, restoring the cached dots and tilework. Reading-region proximity smoothly reduces decorative glyph opacity. One demand-driven loop renders at most 30fps and stops entirely once the trail settles. There are no continuous idle frames, per-frame layout reads, or React state updates. Reading bounds and the cache refresh on layout changes and scroll.
 

@@ -1,35 +1,16 @@
-import {
-  Fragment,
-  useEffect,
-  useRef,
-  useState,
-  type ComponentProps,
-  type MouseEvent,
-} from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
+import { AnimatePresence, MotionConfig, motion, useInView } from 'motion/react';
 import { localProjects, profile, thoughts } from './data';
+import { CommandPalette } from './components/CommandPalette';
 import { DotBackground } from './components/DotBackground';
 import { FloralBorder } from './components/FloralBorder';
+import { ProjectList } from './components/ProjectList';
+import { SiteLink } from './components/SiteLink';
+import { ThoughtList } from './components/ThoughtList';
 import { useTheme } from './useTheme';
-import { pageMetadata, pageStructuredData, siteUrl } from './metadata';
+import { pageMetadata, pageStructuredData } from './metadata';
 import './styles/daisy.css';
 import './styles.css';
-
-function SiteLink({
-  href,
-  ...props
-}: Omit<ComponentProps<'a'>, 'href' | 'target' | 'rel'> & { href: string }) {
-  const url = new URL(href, siteUrl);
-  const external =
-    (url.protocol === 'https:' || url.protocol === 'http:') && url.origin !== siteUrl;
-  return (
-    <a
-      {...props}
-      href={href}
-      target={external ? '_blank' : undefined}
-      rel={external ? 'noopener' : undefined}
-    />
-  );
-}
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(
@@ -45,22 +26,82 @@ function useReducedMotion() {
   return reduced;
 }
 
-function Name({ reduced, initialHome }: { reduced: boolean; initialHome: boolean }) {
+const FLIP_EVERY = 6000;
+
+function Name({ reduced }: { reduced: boolean }) {
+  const [script, setScript] = useState<'english' | 'urdu'>('english');
+  const heading = useRef<HTMLHeadingElement>(null);
+  const dragged = useRef(false);
+  const inView = useInView(heading);
+  const flip = () => setScript((current) => (current === 'english' ? 'urdu' : 'english'));
+
+  useEffect(() => {
+    if (reduced || !inView) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) flip();
+    }, FLIP_EVERY);
+    return () => window.clearInterval(timer);
+  }, [reduced, inView, script]);
+
+  const shown = reduced ? 'english' : script;
   return (
-    <h1
+    <motion.h1
+      ref={heading}
       className="name"
       tabIndex={-1}
       aria-label="Abdullah Ehsan"
-      data-reduced={reduced}
-      data-initial-home={initialHome}
+      drag={!reduced}
+      dragSnapToOrigin
+      dragElastic={0.4}
+      dragMomentum={false}
+      whileDrag={{ scale: 1.04, rotate: -2 }}
+      onDragStart={() => {
+        dragged.current = true;
+      }}
+      onDragEnd={() => {
+        window.setTimeout(() => {
+          dragged.current = false;
+        }, 0);
+      }}
     >
-      <span className="name-english" aria-hidden="true">
-        abdullah<span className="name-dot">.</span>
-      </span>
-      <span className="name-urdu" lang="ur" dir="rtl" aria-hidden="true">
-        عبداللہ
-      </span>
-    </h1>
+      <button
+        type="button"
+        className="name-button"
+        aria-label="Switch name between English and Urdu"
+        disabled={reduced}
+        onClick={() => {
+          if (!dragged.current) flip();
+        }}
+      >
+        <AnimatePresence initial={false}>
+          {shown === 'english' ? (
+            <motion.span
+              key="english"
+              className="name-english"
+              aria-hidden="true"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+            >
+              abdullah<span className="name-dot">.</span>
+            </motion.span>
+          ) : (
+            <motion.span
+              key="urdu"
+              className="name-urdu"
+              lang="ur"
+              dir="rtl"
+              aria-hidden="true"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+            >
+              عبداللہ
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </button>
+    </motion.h1>
   );
 }
 
@@ -87,15 +128,16 @@ function ContactLinks() {
   return (
     <nav className="contact-links" aria-label="Contact">
       <span className="contact-email" data-copy-status={copyStatus ?? undefined}>
-        <button
+        <motion.button
           className="d-btn d-btn-link d-link contact-email-button"
           type="button"
           aria-label={`Copy email address: ${displayEmail}`}
           title="Copy email address"
           onClick={copyEmail}
+          whileTap={{ scale: 0.96 }}
         >
           {displayEmail}
-        </button>
+        </motion.button>
         <span className="contact-copy-status" role="status">
           {copyStatus === 'copied' && (
             <>
@@ -201,13 +243,13 @@ function OrganizationMark({ name }: { name: 'waterloo' | 'nexaquanta' }) {
   return <span className={`organization-mark organization-mark--${name}`} aria-hidden="true" />;
 }
 
-function PortfolioContent({ reduced, initialHome }: { reduced: boolean; initialHome: boolean }) {
+function PortfolioContent({ reduced }: { reduced: boolean }) {
   return (
     <main id="main" tabIndex={-1}>
       <div className="home">
         <div className="home-composition">
           <section className="intro" data-reading aria-label="About Abdullah">
-            <Name reduced={reduced} initialHome={initialHome} />
+            <Name reduced={reduced} />
           </section>
           <div className="summary" data-reading>
             <section className="summary-group" aria-labelledby="studying">
@@ -241,12 +283,21 @@ function PortfolioContent({ reduced, initialHome }: { reduced: boolean; initialH
               </p>
             </section>
           </div>
-          <div className="intro-links" id="links" data-reading tabIndex={-1}>
-            <ContactLinks />
-          </div>
         </div>
       </div>
       <div className="portfolio-details">
+        <section className="reading-section page-section" aria-labelledby="projects">
+          <h2 id="projects" data-reading tabIndex={-1}>
+            projects
+          </h2>
+          <ProjectList />
+        </section>
+        <section className="reading-section page-section" aria-labelledby="thoughts">
+          <h2 id="thoughts" data-reading tabIndex={-1}>
+            thoughts
+          </h2>
+          <ThoughtList />
+        </section>
       </div>
     </main>
   );
@@ -494,16 +545,8 @@ function DetailPage({ detail }: { detail: NonNullable<ReturnType<typeof getDetai
   );
 }
 
-function PageContent({
-  path,
-  reduced,
-  initialHome,
-}: {
-  path: string;
-  reduced: boolean;
-  initialHome: boolean;
-}) {
-  if (path === '/') return <PortfolioContent reduced={reduced} initialHome={initialHome} />;
+function PageContent({ path, reduced }: { path: string; reduced: boolean }) {
+  if (path === '/') return <PortfolioContent reduced={reduced} />;
   const detail = getDetail(path);
   if (detail) return <DetailPage key={path} detail={detail} />;
   return (
@@ -523,7 +566,8 @@ function readLocation(): Location {
   let path = url.pathname.replace(/\/+$/, '') || '/';
   const legacy: Record<string, string> = {
     '/about': '/',
-    '/what-ive-done': '/experience',
+    '/what-ive-done': '/',
+    '/experience': '/',
     '/education': '/',
     '/projects/kinetics': '/projects/mm-kinetics',
     '/projects/scrabble': '/projects/scrabble-solver',
@@ -561,7 +605,6 @@ function readLocation(): Location {
     url.hash = target.hash;
   }
   const indexFragments: Record<string, string> = {
-    '/experience': '#experience',
     '/projects': '#projects',
     '/thoughts': '#thoughts',
   };
@@ -581,7 +624,7 @@ export default function App({ initialPath }: { initialPath?: string } = {}) {
   const [route, setRoute] = useState(() =>
     initialPath ? { path: initialPath, hash: '', search: '' } : readLocation(),
   );
-  const initialHome = useRef(route.path === '/');
+  const animatePages = useRef(false);
   const reduced = useReducedMotion();
   const intent = useRef<'load' | 'push' | 'pop' | 'hash'>('load');
   const previousPath = useRef(route.path);
@@ -602,7 +645,7 @@ export default function App({ initialPath }: { initialPath?: string } = {}) {
     };
   }, []);
   useEffect(() => {
-    if (route.path !== '/') initialHome.current = false;
+    animatePages.current = true;
     const mode = intent.current,
       changedPage = previousPath.current !== route.path;
     intent.current = 'load';
@@ -648,6 +691,17 @@ export default function App({ initialPath }: { initialPath?: string } = {}) {
       active = false;
     };
   }, [route.path, route.hash]);
+  const go = useCallback((destination: string) => {
+    if (destination === window.location.pathname + window.location.search + window.location.hash)
+      return;
+    history.pushState(null, '', destination);
+    intent.current = 'push';
+    setRoute(readLocation());
+  }, []);
+  const toggleTheme = useCallback(
+    () => chooseTheme(theme === 'paper' ? 'charcoal' : 'paper'),
+    [chooseTheme, theme],
+  );
   const navigate = (event: MouseEvent<HTMLDivElement>) => {
     if (
       event.defaultPrevented ||
@@ -670,14 +724,10 @@ export default function App({ initialPath }: { initialPath?: string } = {}) {
     // Native same-page fragments retain their browser focus and scroll behavior.
     if (url.pathname === window.location.pathname && url.hash) return;
     event.preventDefault();
-    const destination = url.pathname + url.search + url.hash;
-    if (destination === window.location.pathname + window.location.search + window.location.hash)
-      return;
-    history.pushState(null, '', destination);
-    intent.current = 'push';
-    setRoute(readLocation());
+    go(url.pathname + url.search + url.hash);
   };
   return (
+    <MotionConfig reducedMotion="user" transition={{ duration: 0.18, ease: 'easeOut' }}>
     <div id="top" tabIndex={-1} className="portfolio" data-theme={theme} onClick={navigate}>
       <SiteLink className="skip-link d-link" href="#main">
         skip to content
@@ -691,7 +741,7 @@ export default function App({ initialPath }: { initialPath?: string } = {}) {
           aria-label={theme === 'paper' ? 'Switch to dark mode' : 'Switch to light mode'}
           title={theme === 'paper' ? 'Switch to dark mode' : 'Switch to light mode'}
           aria-pressed={theme === 'charcoal'}
-          onClick={() => chooseTheme(theme === 'paper' ? 'charcoal' : 'paper')}
+          onClick={toggleTheme}
         >
           <svg
             viewBox="0 0 24 24"
@@ -715,7 +765,20 @@ export default function App({ initialPath }: { initialPath?: string } = {}) {
             )}
           </svg>
         </button>
-        <PageContent path={route.path} reduced={reduced} initialHome={initialHome.current} />
+        <CommandPalette
+          onNavigate={go}
+          onToggleTheme={toggleTheme}
+          themeLabel={theme === 'paper' ? 'switch to dark mode' : 'switch to light mode'}
+        />
+        <motion.div
+          key={route.path}
+          className="page-transition"
+          initial={animatePages.current ? { opacity: 0, y: 4 } : false}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.16, ease: 'easeOut' }}
+        >
+          <PageContent path={route.path} reduced={reduced} />
+        </motion.div>
         <footer className="site-footer" data-reading>
           <p className="footer-copyright">© {new Date().getFullYear()} abdullah ehsan</p>
           <CsWebring />
@@ -725,5 +788,6 @@ export default function App({ initialPath }: { initialPath?: string } = {}) {
         </footer>
       </div>
     </div>
+    </MotionConfig>
   );
 }
