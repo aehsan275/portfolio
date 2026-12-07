@@ -67,12 +67,17 @@ export function CoastScene({ reduced, theme }: { reduced: boolean; theme: Theme 
     const ctx = canvas.getContext('2d');
     const paint = paintCanvas.getContext('2d');
     if (!ctx || !paint) return;
+    const art: HTMLImageElement = img;
 
     const style = getComputedStyle(canvas);
     const ink = style.getPropertyValue('--coast-ink').trim() || '#4a4743';
     const font = style.getPropertyValue('--font-mono').trim() || 'monospace';
     const atlas = document.createElement('canvas');
     const atlasContext = atlas.getContext('2d')!;
+    const base = document.createElement('canvas');
+    const baseContext = base.getContext('2d')!;
+    let seaTop = 0;
+    let seaLeft = 0;
     const sampler = document.createElement('canvas');
     const samplerContext = sampler.getContext('2d', { willReadFrequently: true })!;
 
@@ -151,9 +156,20 @@ export function CoastScene({ reduced, theme }: { reduced: boolean; theme: Theme 
         },
       );
 
-      // The art itself, at full strength.
+      // The art itself, at full strength. Where it doesn't reach the top (portrait screens),
+      // extend its sky colour upward so there's no lighter band behind the navbar.
       paint.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
+      if (place.y > 0) {
+        paint.fillStyle = skyColour();
+        paint.fillRect(0, 0, paintCanvas.width, Math.ceil(place.y * scale) + 1);
+      }
       paint.drawImage(img, place.x * scale, place.y * scale, place.w * scale, place.h * scale);
+      // Keep a still copy so the sea can be re-drawn with a ripple each frame.
+      base.width = paintCanvas.width;
+      base.height = paintCanvas.height;
+      baseContext.drawImage(paintCanvas, 0, 0);
+      seaTop = Math.max(0, (place.y + HORIZON * place.h) * scale);
+      seaLeft = Math.max(0, (place.x + SEA_LEFT * place.w) * scale);
 
       sea = [];
       canopy = [];
@@ -184,6 +200,20 @@ export function CoastScene({ reduced, theme }: { reduced: boolean; theme: Theme 
       canvas.dataset.cells = String(sea.length + canopy.length);
     };
 
+    // Average colour of the art's top strip (its empty sky).
+    let sky = '';
+    function skyColour() {
+      if (sky) return sky;
+      const probe = document.createElement('canvas');
+      probe.width = 1;
+      probe.height = 1;
+      const probeContext = probe.getContext('2d', { willReadFrequently: true })!;
+      probeContext.drawImage(art, 0, 0, art.naturalWidth, art.naturalHeight * 0.04, 0, 0, 1, 1);
+      const [r, g, b] = probeContext.getImageData(0, 0, 1, 1).data;
+      sky = `rgb(${r} ${g} ${b})`;
+      return sky;
+    }
+
     function spawn(age = 0): Mote {
       const u = Math.random() * 0.9;
       return {
@@ -205,8 +235,36 @@ export function CoastScene({ reduced, theme }: { reduced: boolean; theme: Theme 
     const near = (x: number, y: number, radius: number) =>
       pointer ? smoothstep(1 - Math.hypot(x - pointer.x, y - pointer.y) / radius) : 0;
 
+    // Ripple the drawn sea: each thin strip slides sideways on a travelling swell,
+    // stronger toward the shore. Draws from the still copy, so nothing drifts over time.
+    const waveSea = (t: number) => {
+      const bottom = paintCanvas.height;
+      if (seaTop >= bottom) return;
+      const strip = Math.max(1, Math.round(2 * scale));
+      const span = bottom - seaTop;
+      const pad = Math.ceil(6 * scale);
+      // Reset to the still sea first, so edges uncovered by a shifted strip show water, not paper.
+      paint.drawImage(base, seaLeft, seaTop, paintCanvas.width - seaLeft, span, seaLeft, seaTop, paintCanvas.width - seaLeft, span);
+      for (let y = seaTop; y < bottom; y += strip) {
+        const depth = (y - seaTop) / span;
+        const amp = (0.6 + 3.4 * depth * depth) * scale;
+        const dx =
+          amp * Math.sin(y / (9 * scale) - t * 1.8) +
+          amp * 0.45 * Math.sin(y / (23 * scale) + t * 0.9);
+        const h = Math.min(strip, bottom - y);
+        paint.drawImage(
+          base,
+          seaLeft - pad, y, paintCanvas.width - seaLeft + pad, h,
+          seaLeft - pad + dx, y, paintCanvas.width - seaLeft + pad, h,
+        );
+      }
+      // Re-lay the shoreline edge so the ripple never tears the cliff base.
+      paint.drawImage(base, seaLeft - pad, seaTop, pad * 2, span, seaLeft - pad, seaTop, pad * 2, span);
+    };
+
     const render = (now: number) => {
       const t = (now - start) / 1000;
+      if (!reduced) waveSea(t);
       const reveal = reduced ? 1 : clamp((now - start) / REVEAL_MS);
       const sweep = reveal * 1.15; // u-coordinate the reveal has reached
       ctx.clearRect(0, 0, canvas.width, canvas.height);

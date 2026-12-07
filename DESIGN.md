@@ -52,7 +52,7 @@ The homepage sits on a stippled coastline: cliffs and a pine bottom-left, and th
 
 **The ASCII layer**
 - **Grid:** the same 8×10 grid and Geist Mono as the dot background, in `--coast-ink`, at about 12 fps.
-- **Sea:** rolling bands of `. - ~ = ≈`, denser where the water is darker.
+- **Sea:** the drawn water itself ripples (thin strips slide on a travelling swell, stronger near the shore), plus rolling bands of `. - ~ = ≈`, denser where the water is darker.
 - **Pine canopy:** gusts flicker and shift `* % # &` glyphs.
 - **Haze band:** twinkles.
 - **Mist:** motes drift right and are pushed away from the cursor. Waves also swell under the cursor.
