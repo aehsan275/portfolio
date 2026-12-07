@@ -6,7 +6,7 @@ Abdullah Ehsan’s web portfolio gives hiring engineers a quick overview of his 
 
 ## Homepage
 
-A centered introduction on the left alternates Abdullah’s English and Urdu names. The right column groups previously, studying, and projects. Nexaquanta, Waterloo, and project names share the same size and weight. MM Kinetics and Scrabble Solver are featured; “more projects” opens the separate Projects page. Contact links include the visible email address, GitHub, LinkedIn, X, and Cal.com. The intro explicitly seeks summer 2027 internships. Project summaries describe behavior rather than listing topics.
+The homepage fits one screen and never scrolls. A still navbar (about · projects · thoughts, with the command menu and theme toggle on the right) sits under the banner. Below it: Abdullah’s name (tap to switch between English and Urdu, or drag and fling it), then a short bio covering computer science at uwaterloo, the nexaquanta internships on agents and rag systems, and the gpt-2 inference engine in racket. Then two featured projects (gpt-2 in racket λ, scrabble solver), each with a GitHub icon link, and the two newest thoughts. The “projects →” and “thoughts →” headings open /projects and /thoughts, which list everything. Contacts and the webring share one footer row. On shorter screens secondary lines (thought one-liners, then project one-liners on small phones) drop out so everything still fits; below 560px tall the page falls back to scrolling.
 
 ## Interaction
 
@@ -18,7 +18,7 @@ Top navigation contains about (/), experience (/experience), projects (/projects
 
 ## Stack
 
-React 19, TypeScript, Vite, Tailwind CSS 4, daisyUI 5, self-hosted fonts, and Playwright browser checks. No routing or animation dependency is added.
+React 19, TypeScript, Vite, Tailwind CSS 4, daisyUI 5, `motion` (motion/react) for interaction animation, self-hosted fonts (Inter, Geist Mono, Noto Nastaliq Urdu), and Playwright browser checks. No routing dependency is added.
 
 ## Approved content
 
@@ -38,4 +38,4 @@ Margin ornament sizing: motifs stay 192 CSS pixels across, spaced 224px horizont
 
 Sparse randomized ornament update: replace repeating rows/columns with seeded scattered margin placements at approximately one ornament per 200,000 square pixels of margin, plus one per side. Sizes vary from 128–240 CSS pixels, with at least 48px clearance between ornament bounds. A per-load seed keeps samples stable during navigation and layout refreshes. Each ornament mixes muted base/accent colors with a small stippled ASCII color splash. Larger whitespace admits additional sparse ornaments; motifs do not scale with the viewport. The existing scrolling, reading fade, mobile hiding, and cursor trail remain unchanged.
 
-Selected banner: mockup 5, Mughal album margins, implemented without flowers. Interlaced geometric knots replace the floral corner elements; the open center, dotted gold rule, center lozenge, 48px height, and shared header alignment are retained.
+The top banner (geometric knots and dotted gold rule) has been removed; the navbar is the first thing on every page.

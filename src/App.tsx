@@ -1,36 +1,25 @@
 import {
   Fragment,
+  useCallback,
   useEffect,
   useRef,
   useState,
-  type ComponentProps,
   type MouseEvent,
-  type PointerEvent,
+  type ReactNode,
 } from 'react';
-import { experience, localProjects, profile, projects, thoughts } from './data';
+import { AnimatePresence, MotionConfig, motion, useInView } from 'motion/react';
+import { localProjects, profile, thoughts } from './data';
+import { CoastScene } from './components/CoastScene';
+import { CommandPalette } from './components/CommandPalette';
 import { DotBackground } from './components/DotBackground';
-import { FloralBorder } from './components/FloralBorder';
+import { ProjectList } from './components/ProjectList';
+import { SiteLink } from './components/SiteLink';
+import { SiteNav } from './components/SiteNav';
+import { ThoughtList } from './components/ThoughtList';
 import { useTheme } from './useTheme';
-import { pageMetadata, pageStructuredData, siteUrl } from './metadata';
+import { pageMetadata, pageStructuredData } from './metadata';
 import './styles/daisy.css';
 import './styles.css';
-
-function SiteLink({
-  href,
-  ...props
-}: Omit<ComponentProps<'a'>, 'href' | 'target' | 'rel'> & { href: string }) {
-  const url = new URL(href, siteUrl);
-  const external =
-    (url.protocol === 'https:' || url.protocol === 'http:') && url.origin !== siteUrl;
-  return (
-    <a
-      {...props}
-      href={href}
-      target={external ? '_blank' : undefined}
-      rel={external ? 'noopener' : undefined}
-    />
-  );
-}
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(
@@ -46,22 +35,82 @@ function useReducedMotion() {
   return reduced;
 }
 
-function Name({ reduced, initialHome }: { reduced: boolean; initialHome: boolean }) {
+const FLIP_EVERY = 6000;
+
+function Name({ reduced }: { reduced: boolean }) {
+  const [script, setScript] = useState<'english' | 'urdu'>('english');
+  const heading = useRef<HTMLHeadingElement>(null);
+  const dragged = useRef(false);
+  const inView = useInView(heading);
+  const flip = () => setScript((current) => (current === 'english' ? 'urdu' : 'english'));
+
+  useEffect(() => {
+    if (reduced || !inView) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) flip();
+    }, FLIP_EVERY);
+    return () => window.clearInterval(timer);
+  }, [reduced, inView, script]);
+
+  const shown = reduced ? 'english' : script;
   return (
-    <h1
+    <motion.h1
+      ref={heading}
       className="name"
       tabIndex={-1}
       aria-label="Abdullah Ehsan"
-      data-reduced={reduced}
-      data-initial-home={initialHome}
+      drag={!reduced}
+      dragSnapToOrigin
+      dragElastic={0.4}
+      dragMomentum={false}
+      whileDrag={{ scale: 1.04, rotate: -2 }}
+      onDragStart={() => {
+        dragged.current = true;
+      }}
+      onDragEnd={() => {
+        window.setTimeout(() => {
+          dragged.current = false;
+        }, 0);
+      }}
     >
-      <span className="name-english" aria-hidden="true">
-        abdullah<span className="name-dot">.</span>
-      </span>
-      <span className="name-urdu" lang="ur" dir="rtl" aria-hidden="true">
-        عبداللہ
-      </span>
-    </h1>
+      <button
+        type="button"
+        className="name-button"
+        aria-label="Switch name between English and Urdu"
+        disabled={reduced}
+        onClick={() => {
+          if (!dragged.current) flip();
+        }}
+      >
+        <AnimatePresence initial={false}>
+          {shown === 'english' ? (
+            <motion.span
+              key="english"
+              className="name-english"
+              aria-hidden="true"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+            >
+              abdullah<span className="name-dot">.</span>
+            </motion.span>
+          ) : (
+            <motion.span
+              key="urdu"
+              className="name-urdu"
+              lang="ur"
+              dir="rtl"
+              aria-hidden="true"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+            >
+              عبداللہ
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </button>
+    </motion.h1>
   );
 }
 
@@ -88,15 +137,16 @@ function ContactLinks() {
   return (
     <nav className="contact-links" aria-label="Contact">
       <span className="contact-email" data-copy-status={copyStatus ?? undefined}>
-        <button
+        <motion.button
           className="d-btn d-btn-link d-link contact-email-button"
           type="button"
           aria-label={`Copy email address: ${displayEmail}`}
           title="Copy email address"
           onClick={copyEmail}
+          whileTap={{ scale: 0.96 }}
         >
           {displayEmail}
-        </button>
+        </motion.button>
         <span className="contact-copy-status" role="status">
           {copyStatus === 'copied' && (
             <>
@@ -202,218 +252,84 @@ function OrganizationMark({ name }: { name: 'waterloo' | 'nexaquanta' }) {
   return <span className={`organization-mark organization-mark--${name}`} aria-hidden="true" />;
 }
 
-function positionProjectPreview(title: HTMLAnchorElement, x: number, y: number) {
-  const preview = title.closest('.project-entry')?.querySelector<HTMLElement>('.project-preview');
-  if (!preview) return;
+const FEATURED_PROJECTS = ['gpt2-rkt', 'scrabble-solver'] as const;
 
-  const image = preview.querySelector('img');
-  if (image?.dataset.src) {
-    image.src = image.dataset.src;
-    delete image.dataset.src;
-  }
+const bioLinks: Record<string, ReactNode> = {
+  waterloo: (
+    <SiteLink
+      className="d-link organization-name marker-link marker-link--waterloo"
+      href="https://uwaterloo.ca/"
+    >
+      <OrganizationMark name="waterloo" />
+      uwaterloo
+    </SiteLink>
+  ),
+  nexaquanta: (
+    <SiteLink
+      className="d-link organization-name marker-link marker-link--nexaquanta"
+      href="https://nexaquanta.ai/"
+    >
+      <OrganizationMark name="nexaquanta" />
+      nexaquanta
+    </SiteLink>
+  ),
+  gpt2: (
+    <SiteLink className="d-link" href="https://gpt2-rkt.vercel.app/?from=abdullah">
+      gpt-2 inference engine in pure racket
+    </SiteLink>
+  ),
+};
 
-  const gap = 12;
-  const { offsetWidth: width, offsetHeight: height } = preview;
-  const left = Math.max(
-    gap,
-    Math.min(x - width / 2, document.documentElement.clientWidth - width - gap),
+function Bio() {
+  return (
+    <>
+      {profile.bio.map((paragraph) => (
+        <p className="intro-bio" key={paragraph}>
+          {paragraph.split(/(\{\w+\})/).map((part, index) => {
+            const key = /^\{(\w+)\}$/.exec(part)?.[1];
+            return <Fragment key={index}>{key ? bioLinks[key] : part}</Fragment>;
+          })}
+        </p>
+      ))}
+    </>
   );
-  const above = y - height - gap;
-  const top = above >= gap ? above : Math.min(y + gap, innerHeight - height - gap);
-  preview.style.setProperty('--preview-x', `${left}px`);
-  preview.style.setProperty('--preview-y', `${Math.max(gap, top)}px`);
 }
 
-function PortfolioContent({ reduced, initialHome }: { reduced: boolean; initialHome: boolean }) {
-  const [activePreview, setActivePreview] = useState<string | null>(null);
-
-  useEffect(() => {
-    const dismissPreview = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setActivePreview(null);
-    };
-    window.addEventListener('keydown', dismissPreview);
-    return () => window.removeEventListener('keydown', dismissPreview);
-  }, []);
-
+function SectionLink({ id, href, label }: { id: string; href: string; label: string }) {
   return (
-    <main id="main" tabIndex={-1}>
-      <div className="home">
-        <div className="home-composition">
-          <section className="intro" data-reading aria-label="About Abdullah">
-            <Name reduced={reduced} initialHome={initialHome} />
-            <p className="intro-bio">{profile.introduction}</p>
-          </section>
-          <div className="summary" data-reading>
-            <section className="summary-group" aria-labelledby="studying">
-              <h2 className="group-label" id="studying">
-                studying
-              </h2>
-              <p className="study-line">
-                cs @{' '}
-                <SiteLink
-                  className="d-link summary-link organization-name marker-link marker-link--waterloo"
-                  href="https://uwaterloo.ca/"
-                >
-                  <OrganizationMark name="waterloo" />
-                  uwaterloo
-                </SiteLink>
-              </p>
-            </section>
-            <section className="summary-group" aria-labelledby="building">
-              <h2 className="group-label" id="building">
-                previously
-              </h2>
-              <p className="study-line">
-                swe @{' '}
-                <SiteLink
-                  className="d-link summary-link organization-name marker-link marker-link--nexaquanta"
-                  href="#experience"
-                >
-                  <OrganizationMark name="nexaquanta" />
-                  nexaquanta
-                </SiteLink>
-              </p>
-            </section>
-            <SiteLink className="d-link projects-link" href="#projects">
-              <span>view projects</span>
-              <svg
-                viewBox="0 0 16 16"
-                width="16"
-                height="16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.25"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M8 3.5v8.75m-3.25-3.3L8 12.25l3.25-3.3" />
-              </svg>
-            </SiteLink>
-          </div>
-          <div className="intro-links" id="links" data-reading tabIndex={-1}>
-            <ContactLinks />
-          </div>
-        </div>
-      </div>
-      <div className="portfolio-details">
-        <section className="reading-section page-section" data-reading aria-labelledby="experience">
-          <h2 id="experience" tabIndex={-1}>
-            experience
-          </h2>
-          <h3 className="organization-name">
-            <SiteLink
-              className="d-link marker-link marker-link--nexaquanta"
-              href="https://nexaquanta.ai/"
-            >
-              <OrganizationMark name="nexaquanta" />
-              {experience.company}
-            </SiteLink>
-          </h3>
-          <p>{experience.summary}</p>
-          <dl className="experience-roles">
-            {experience.roles.map((role) => (
-              <div key={role.dates}>
-                <dt className="entry-title">{role.title}</dt>
-                <dd className="role-dates">{role.dates}</dd>
-                <dd className="role-description">{role.description}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-        <section className="reading-section page-section" aria-labelledby="projects">
-          <h2 id="projects" data-reading tabIndex={-1}>
-            projects
-          </h2>
-          {projects.map((project) => {
-            const preview = 'preview' in project ? project.preview : undefined;
-            return (
-              <article
-                className="project-entry"
-                data-reading
-                key={project.id}
-                aria-labelledby={`project-${project.id}`}
-              >
-                <h3 id={`project-${project.id}`} tabIndex={-1}>
-                  <SiteLink
-                    className="d-link project-title"
-                    href={'href' in project ? project.href : `/projects/${project.id}`}
-                    data-preview-active={preview && activePreview === project.id ? '' : undefined}
-                    onPointerEnter={(event: PointerEvent<HTMLAnchorElement>) => {
-                      if (!preview || event.pointerType !== 'mouse') return;
-                      setActivePreview(project.id);
-                      positionProjectPreview(event.currentTarget, event.clientX, event.clientY);
-                    }}
-                    onFocus={(event) => {
-                      const title = event.currentTarget;
-                      if (!preview || !title.matches(':focus-visible')) return;
-                      setActivePreview(project.id);
-                      const { left, width, top, height } = title.getBoundingClientRect();
-                      positionProjectPreview(title, left + width / 2, top + height / 2);
-                    }}
-                  >
-                    {project.title}
-                  </SiteLink>
-                </h3>
-                <p>
-                  {project.description}
-                  {'descriptionLink' in project && (
-                    <>
-                      {' '}
-                      <SiteLink className="d-link" href={project.descriptionLink.href}>
-                        {project.descriptionLink.label}
-                      </SiteLink>
-                    </>
-                  )}
-                  .
-                </p>
-                <div className="project-meta">
-                  <p className="technologies">{project.tech.join(' / ')}</p>
-                  {project.repository && (
-                    <SiteLink
-                      className="d-link project-source"
-                      href={project.repository}
-                      aria-label={`${project.title} on github`}
-                    >
-                      github ↗
-                    </SiteLink>
-                  )}
-                </div>
-                {project.note && <p className="project-note">{project.note}</p>}
-                {preview && (
-                  <figure className="project-preview" aria-hidden="true">
-                    <img
-                      data-src={preview.image}
-                      style={{
-                        aspectRatio: `${preview.imageSize.width} / ${preview.imageSize.height}`,
-                      }}
-                      {...preview.imageSize}
-                      className={'imageKind' in preview ? 'writeup-screenshot' : undefined}
-                      alt=""
-                      decoding="async"
-                    />
-                  </figure>
-                )}
-              </article>
-            );
-          })}
-        </section>
-        <section className="reading-section page-section" aria-labelledby="thoughts">
-          <h2 id="thoughts" data-reading tabIndex={-1}>
-            thoughts
-          </h2>
-          {thoughts.map((post) => (
-            <article className="thought-entry" data-reading key={post.id} aria-labelledby={post.id}>
-              <h3 id={post.id} tabIndex={-1}>
-                <SiteLink className="d-link thought-title" href={`/thoughts/${post.id}`}>
-                  {post.title}
-                </SiteLink>
-              </h3>
-              <p>{post.summary}</p>
-            </article>
-          ))}
-        </section>
-      </div>
+    <h2 id={id} className="home-section-title" data-reading tabIndex={-1}>
+      <SiteLink className="d-link section-link" href={href}>
+        {label}
+        <span className="section-link-arrow" aria-hidden="true">
+          →
+        </span>
+      </SiteLink>
+    </h2>
+  );
+}
+
+function PortfolioContent({ reduced }: { reduced: boolean }) {
+  return (
+    <main id="main" className="home" tabIndex={-1}>
+      <section className="intro" data-reading aria-label="About Abdullah">
+        <Name reduced={reduced} />
+        <Bio />
+      </section>
+      <section className="home-section" aria-labelledby="projects">
+        <SectionLink id="projects" href="/projects" label="projects" />
+        <ProjectList ids={FEATURED_PROJECTS} compact />
+      </section>
+    </main>
+  );
+}
+
+function IndexPage({ kind }: { kind: 'projects' | 'thoughts' }) {
+  return (
+    <main id="main" className="inner-page portfolio-details index-page" tabIndex={-1}>
+      <h1 tabIndex={-1} data-reading>
+        {kind}
+      </h1>
+      {kind === 'projects' ? <ProjectList /> : <ThoughtList />}
     </main>
   );
 }
@@ -587,7 +503,7 @@ function DetailPage({ detail }: { detail: NonNullable<ReturnType<typeof getDetai
   const topBack = useRef<HTMLAnchorElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const [showBottomBack, setShowBottomBack] = useState(false);
-  const backHref = `/#${detail.parentLabel}`;
+  const backHref = `/${detail.parentLabel}`;
 
   useEffect(() => {
     const top = topBack.current;
@@ -660,16 +576,10 @@ function DetailPage({ detail }: { detail: NonNullable<ReturnType<typeof getDetai
   );
 }
 
-function PageContent({
-  path,
-  reduced,
-  initialHome,
-}: {
-  path: string;
-  reduced: boolean;
-  initialHome: boolean;
-}) {
-  if (path === '/') return <PortfolioContent reduced={reduced} initialHome={initialHome} />;
+function PageContent({ path, reduced }: { path: string; reduced: boolean }) {
+  if (path === '/') return <PortfolioContent reduced={reduced} />;
+  if (path === '/projects' || path === '/thoughts')
+    return <IndexPage kind={path === '/projects' ? 'projects' : 'thoughts'} />;
   const detail = getDetail(path);
   if (detail) return <DetailPage key={path} detail={detail} />;
   return (
@@ -689,7 +599,8 @@ function readLocation(): Location {
   let path = url.pathname.replace(/\/+$/, '') || '/';
   const legacy: Record<string, string> = {
     '/about': '/',
-    '/what-ive-done': '/experience',
+    '/what-ive-done': '/',
+    '/experience': '/',
     '/education': '/',
     '/projects/kinetics': '/projects/mm-kinetics',
     '/projects/scrabble': '/projects/scrabble-solver',
@@ -702,6 +613,9 @@ function readLocation(): Location {
   };
   const oldFragments: Record<string, string> = {
     '#education': '/',
+    '#experience': '/',
+    '#projects': '/projects',
+    '#thoughts': '/thoughts',
     '#project-kinetics': '/projects/mm-kinetics',
     '#project-scrabble': '/projects/scrabble-solver',
     '#project-flashcards': '/projects',
@@ -726,15 +640,6 @@ function readLocation(): Location {
     path = target.pathname;
     url.hash = target.hash;
   }
-  const indexFragments: Record<string, string> = {
-    '/experience': '#experience',
-    '/projects': '#projects',
-    '/thoughts': '#thoughts',
-  };
-  if (indexFragments[path]) {
-    url.hash ||= indexFragments[path];
-    path = '/';
-  }
   url.pathname = path;
   const canonical = path + url.search + url.hash;
   if (canonical !== window.location.pathname + window.location.search + window.location.hash)
@@ -747,7 +652,7 @@ export default function App({ initialPath }: { initialPath?: string } = {}) {
   const [route, setRoute] = useState(() =>
     initialPath ? { path: initialPath, hash: '', search: '' } : readLocation(),
   );
-  const initialHome = useRef(route.path === '/');
+  const animatePages = useRef(false);
   const reduced = useReducedMotion();
   const intent = useRef<'load' | 'push' | 'pop' | 'hash'>('load');
   const previousPath = useRef(route.path);
@@ -768,7 +673,7 @@ export default function App({ initialPath }: { initialPath?: string } = {}) {
     };
   }, []);
   useEffect(() => {
-    if (route.path !== '/') initialHome.current = false;
+    animatePages.current = true;
     const mode = intent.current,
       changedPage = previousPath.current !== route.path;
     intent.current = 'load';
@@ -814,6 +719,17 @@ export default function App({ initialPath }: { initialPath?: string } = {}) {
       active = false;
     };
   }, [route.path, route.hash]);
+  const go = useCallback((destination: string) => {
+    if (destination === window.location.pathname + window.location.search + window.location.hash)
+      return;
+    history.pushState(null, '', destination);
+    intent.current = 'push';
+    setRoute(readLocation());
+  }, []);
+  const toggleTheme = useCallback(
+    () => chooseTheme(theme === 'paper' ? 'charcoal' : 'paper'),
+    [chooseTheme, theme],
+  );
   const navigate = (event: MouseEvent<HTMLDivElement>) => {
     if (
       event.defaultPrevented ||
@@ -836,52 +752,75 @@ export default function App({ initialPath }: { initialPath?: string } = {}) {
     // Native same-page fragments retain their browser focus and scroll behavior.
     if (url.pathname === window.location.pathname && url.hash) return;
     event.preventDefault();
-    const destination = url.pathname + url.search + url.hash;
-    if (destination === window.location.pathname + window.location.search + window.location.hash)
-      return;
-    history.pushState(null, '', destination);
-    intent.current = 'push';
-    setRoute(readLocation());
+    go(url.pathname + url.search + url.hash);
   };
   return (
-    <div id="top" tabIndex={-1} className="portfolio" data-theme={theme} onClick={navigate}>
+    <MotionConfig reducedMotion="user" transition={{ duration: 0.18, ease: 'easeOut' }}>
+    <div
+      id="top"
+      tabIndex={-1}
+      className="portfolio"
+      data-theme={theme}
+      data-route={route.path === '/' ? 'home' : 'page'}
+      onClick={navigate}
+    >
       <SiteLink className="skip-link d-link" href="#main">
         skip to content
       </SiteLink>
+      {route.path === '/' && <CoastScene reduced={reduced} theme={theme} />}
       <DotBackground reduced={reduced} pageKey={route.path} theme={theme} />
-      <FloralBorder />
       <div className="site-shell">
-        <button
-          className="d-btn d-btn-link theme-toggle"
-          type="button"
-          aria-label={theme === 'paper' ? 'Switch to dark mode' : 'Switch to light mode'}
-          title={theme === 'paper' ? 'Switch to dark mode' : 'Switch to light mode'}
-          aria-pressed={theme === 'charcoal'}
-          onClick={() => chooseTheme(theme === 'paper' ? 'charcoal' : 'paper')}
+        <SiteNav
+          path={route.path}
+          actions={
+            <>
+              <CommandPalette
+                onNavigate={go}
+                onToggleTheme={toggleTheme}
+                themeLabel={theme === 'paper' ? 'switch to dark mode' : 'switch to light mode'}
+              />
+              <button
+                className="d-btn d-btn-link theme-toggle"
+                type="button"
+                aria-label={theme === 'paper' ? 'Switch to dark mode' : 'Switch to light mode'}
+                title={theme === 'paper' ? 'Switch to dark mode' : 'Switch to light mode'}
+                aria-pressed={theme === 'charcoal'}
+                onClick={toggleTheme}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.35"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  {theme === 'paper' ? (
+                    <>
+                      <path d="M19.8 14.5A8.2 8.2 0 0 1 9.5 4.2a8.3 8.3 0 1 0 10.3 10.3Z" />
+                      <path d="m17.5 3 .5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5 1.5-.5Z" strokeWidth="1" />
+                    </>
+                  ) : (
+                    <>
+                      <circle cx="12" cy="12" r="4" />
+                      <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42" />
+                    </>
+                  )}
+                </svg>
+              </button>
+            </>
+          }
+        />
+        <motion.div
+          key={route.path}
+          className="page-transition"
+          initial={animatePages.current ? { opacity: 0, y: 4 } : false}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.16, ease: 'easeOut' }}
         >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.35"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            {theme === 'paper' ? (
-              <>
-                <path d="M19.8 14.5A8.2 8.2 0 0 1 9.5 4.2a8.3 8.3 0 1 0 10.3 10.3Z" />
-                <path d="m17.5 3 .5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5 1.5-.5Z" strokeWidth="1" />
-              </>
-            ) : (
-              <>
-                <circle cx="12" cy="12" r="4" />
-                <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42" />
-              </>
-            )}
-          </svg>
-        </button>
-        <PageContent path={route.path} reduced={reduced} initialHome={initialHome.current} />
+          <PageContent path={route.path} reduced={reduced} />
+        </motion.div>
         <footer className="site-footer" data-reading>
           <p className="footer-copyright">© {new Date().getFullYear()} abdullah ehsan</p>
           <CsWebring />
@@ -891,5 +830,6 @@ export default function App({ initialPath }: { initialPath?: string } = {}) {
         </footer>
       </div>
     </div>
+    </MotionConfig>
   );
 }

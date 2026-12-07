@@ -12,8 +12,9 @@
 }
 @font-face {
   font-family: 'Noto Nastaliq Urdu';
-  src: url('/fonts/nastaliq-name.woff2') format('woff2');
-  font-weight: 400 700;
+  /* Subset to the name (عبداللہ) and the nav words (میں, منصوبے, خیال). */
+  src: url('/fonts/nastaliq-urdu.woff2') format('woff2');
+  font-weight: 400;
   font-display: swap;
 }
 
@@ -96,12 +97,8 @@ html {
 }
 
 .intro,
-.summary,
 .reading-section {
   position: relative;
-}
-.floral-border {
-  height: 48px;
 }
 .d-link {
   color: var(--color-secondary);
@@ -227,21 +224,21 @@ h1:focus {
   background: var(--color-base-100);
   isolation: isolate;
 }
-:is(.writeup-section, .project-preview) img {
+:is(.writeup-section, .project-hover-card, .project-inline-preview) img {
   display: block;
   width: 100%;
   height: auto;
   mix-blend-mode: multiply;
 }
-[data-theme='charcoal'] :is(.writeup-section, .project-preview) img {
+[data-theme='charcoal'] :is(.writeup-section, .project-hover-card, .project-inline-preview) img {
   filter: invert(1) hue-rotate(180deg);
   mix-blend-mode: screen;
 }
-:is(.writeup-section, .project-preview) img.writeup-screenshot {
+:is(.writeup-section, .project-hover-card, .project-inline-preview) img.writeup-screenshot {
   filter: brightness(1.08) contrast(1.08);
   clip-path: inset(5.2% 0.4% 0.4%);
 }
-[data-theme='charcoal'] :is(.writeup-section, .project-preview) img.writeup-screenshot {
+[data-theme='charcoal'] :is(.writeup-section, .project-hover-card, .project-inline-preview) img.writeup-screenshot {
   filter: brightness(1.08) contrast(1.08) invert(1) hue-rotate(180deg);
 }
 .writeup-section figcaption {
@@ -261,7 +258,7 @@ h1:focus {
   outline: 2px solid var(--color-secondary);
   outline-offset: 4px;
 }
-:is(.image-viewer, .project-preview) {
+:is(.image-viewer, .project-hover-card, .project-inline-preview) {
   border: 1px solid var(--rule);
   border-radius: var(--space-1);
   background: var(--color-base-100);
@@ -378,15 +375,41 @@ h1:focus {
   line-height: 1.1;
   letter-spacing: -0.04em;
 }
-.name > span {
+.name-button {
+  display: grid;
+  align-items: center;
+  justify-items: start;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  touch-action: none;
+}
+.name-button:disabled {
+  cursor: default;
+}
+.name-button:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 6px;
+  border-radius: var(--space-1);
+}
+.name {
+  width: fit-content;
+  cursor: grab;
+}
+.name:active {
+  cursor: grabbing;
+}
+.name-button > span {
   grid-area: 1 / 1;
   white-space: nowrap;
 }
 .name-dot {
   color: var(--color-secondary);
-}
-.name-english {
-  animation: english-name 12s infinite;
 }
 .name-urdu {
   font-family: 'Noto Nastaliq Urdu';
@@ -394,13 +417,7 @@ h1:focus {
   font-weight: 400;
   line-height: 2;
   letter-spacing: 0;
-  opacity: 0;
   padding-bottom: 0.4em;
-  animation: urdu-name 12s infinite;
-}
-.name[data-initial-home='true'] .name-english,
-.name[data-initial-home='true'] .name-urdu {
-  animation-delay: 2.4s;
 }
 .organization-name {
   display: inline-block;
@@ -595,9 +612,6 @@ h1:focus {
   font-size: clamp(18px, 16px + 0.55vw, 21px);
   text-wrap: pretty;
 }
-.intro-links {
-  margin-top: var(--space-2);
-}
 .contact-links {
   display: flex;
   flex-wrap: wrap;
@@ -683,53 +697,6 @@ h1:focus {
   font-size: var(--type-small);
   line-height: var(--compact-leading);
 }
-.summary {
-  margin-top: var(--space-5);
-  font-size: clamp(16px, 14px + 0.55vw, 18px);
-}
-.summary-link {
-  font-size: clamp(18px, 14px + 1.25vw, 22px);
-  line-height: 1.45;
-  letter-spacing: -0.015em;
-}
-.summary-group {
-  display: grid;
-  grid-template-columns: 4.75em minmax(0, 1fr);
-  align-items: baseline;
-  column-gap: var(--space-2);
-}
-.summary-group + .summary-group {
-  margin-top: var(--space-2);
-}
-@media (max-width: 359px) {
-  .summary-group {
-    column-gap: var(--space-1);
-  }
-}
-.group-label {
-  color: var(--ink-muted);
-  font: inherit;
-}
-.projects-link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: 44px;
-  margin-top: var(--space-3);
-  color: var(--ink-heading);
-  font-weight: var(--weight-strong);
-  text-decoration-line: none;
-}
-.projects-link svg {
-  width: 1em;
-  height: 1em;
-}
-.projects-link > span {
-  text-decoration-line: underline;
-  text-decoration-color: inherit;
-  text-decoration-thickness: var(--underline-thickness);
-  text-underline-offset: var(--underline-offset);
-}
 
 .ascii-sky {
   position: absolute;
@@ -738,38 +705,6 @@ h1:focus {
   height: 100%;
   pointer-events: none;
   z-index: -1;
-}
-@keyframes english-name {
-  0%,
-  40%,
-  100% {
-    opacity: 1;
-  }
-  46%,
-  90% {
-    opacity: 0;
-  }
-}
-@keyframes urdu-name {
-  0%,
-  40%,
-  100% {
-    opacity: 0;
-  }
-  46%,
-  90% {
-    opacity: 1;
-  }
-}
-.name[data-reduced='true'] .name-english {
-  animation: none;
-  opacity: 1;
-}
-.name[data-reduced='true'] .name-urdu {
-  display: none;
-}
-html[data-page-hidden='true'] .name > span {
-  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -781,22 +716,15 @@ html[data-page-hidden='true'] .name > span {
   *::after {
     scroll-behavior: auto !important;
   }
-  .name > span {
-    animation: none;
-  }
   .d-link {
     transition: none;
   }
-  .name-english {
-    opacity: 1;
-  }
-  .name-urdu {
-    display: none;
+  .organization-mark {
+    animation: none !important;
   }
 }
 
-.site-shell,
-.banner-inner {
+.site-shell {
   width: min(calc(100% - 2 * var(--page-gutter)), var(--page-width));
   margin-inline-start: max(
     var(--page-gutter),
@@ -808,9 +736,6 @@ html[data-page-hidden='true'] .name > span {
   --shell-top: clamp(24px, 4vw, 36px);
   position: relative;
   padding-top: var(--shell-top);
-}
-.home + .portfolio-details {
-  margin-top: var(--space-6);
 }
 .page-section {
   border-top: 1px solid var(--rule);
@@ -827,33 +752,6 @@ html[data-page-hidden='true'] .name > span {
 }
 .project-entry {
   position: relative;
-}
-.project-preview {
-  position: fixed;
-  z-index: 2;
-  inset: var(--preview-y, -9999px) auto auto var(--preview-x, -9999px);
-  isolation: isolate;
-  width: min(240px, calc(100vw - var(--space-6)));
-  margin: 0;
-  padding: var(--space-1);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition:
-    opacity var(--motion-fast) var(--motion-ease),
-    visibility 0s linear var(--motion-fast);
-}
-.project-entry:has(.project-title[data-preview-active]:focus-visible) .project-preview {
-  opacity: 1;
-  visibility: visible;
-  transition-delay: 0s;
-}
-@media (hover: hover) {
-  .project-entry:has(.project-title[data-preview-active]:hover) .project-preview {
-    opacity: 1;
-    visibility: visible;
-    transition-delay: 0s;
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .image-viewer[open],
@@ -1031,18 +929,8 @@ html[data-page-hidden='true'] .name > span {
   margin-bottom: 0;
 }
 
-.banner-inner {
-  display: block;
-}
-.banner-artwork {
-  transform: translate(var(--banner-shift-x, 0px), var(--banner-shift-y, 0px));
-}
 
 .theme-toggle.d-btn {
-  position: absolute;
-  z-index: 1;
-  inset-block-start: var(--shell-top);
-  inset-inline-end: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1088,5 +976,637 @@ html[data-page-hidden='true'] .name > span {
     content: '';
     position: absolute;
     inset: calc((100% - 44px) / 2) 0;
+  }
+}
+
+/* Playful homepage */
+.organization-mark {
+  transform-origin: 50% 70%;
+}
+@media (hover: hover) {
+  .marker-link:hover .organization-mark {
+    animation: mark-wiggle 360ms ease-out;
+  }
+}
+.marker-link:is(:focus-visible, :active) .organization-mark {
+  animation: mark-wiggle 360ms ease-out;
+}
+@keyframes mark-wiggle {
+  0% {
+    transform: rotate(0) scale(1);
+  }
+  35% {
+    transform: rotate(-8deg) scale(1.08);
+  }
+  70% {
+    transform: rotate(5deg) scale(1.04);
+  }
+  100% {
+    transform: rotate(0) scale(1);
+  }
+}
+.tap-target {
+  display: inline-block;
+}
+.project-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.project-description,
+.thought-summary {
+  text-wrap: pretty;
+}
+.project-preview-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -12px -12px -12px 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.project-preview-toggle:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: -6px;
+}
+@media (hover: none) {
+  .project-preview-toggle {
+    display: inline-flex;
+  }
+}
+.project-inline-preview {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-1);
+  isolation: isolate;
+}
+.project-hover-card {
+  position: fixed;
+  z-index: 2;
+  inset: 0 auto auto 0;
+  width: min(240px, calc(100vw - var(--space-6)));
+  margin: 0;
+  padding: var(--space-1);
+  isolation: isolate;
+  pointer-events: none;
+}
+.thought-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35em;
+}
+/* Project and thought titles: no resting underline; it returns on hover and keyboard focus. */
+.d-link:is(.project-title, .thought-title) {
+  text-decoration-line: none;
+}
+.d-link:is(.project-title, .thought-title):is(:hover, :focus-visible) {
+  text-decoration-line: underline;
+}
+.thought-arrow {
+  display: inline-block;
+  color: var(--ink-muted);
+  text-decoration: none;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity var(--motion-fast) ease-out,
+    transform var(--motion-fast) ease-out;
+}
+.thought-entry:is(:hover, :focus-within) .thought-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+@media (hover: none) {
+  .thought-arrow {
+    opacity: 1;
+    transform: none;
+  }
+}
+.thought-summary {
+  color: var(--ink-muted);
+  transition: color var(--motion-fast) ease-out;
+}
+.thought-entry:is(:hover, :focus-within) .thought-summary {
+  color: var(--color-base-content);
+}
+.reading-section h2,
+.inner-page h1 {
+  text-wrap: balance;
+}
+.palette-trigger.d-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 44px;
+  min-height: 44px;
+  height: auto;
+  padding: 0 var(--space-2);
+  border: 0;
+  color: var(--ink-muted);
+  background: transparent;
+  box-shadow: none;
+  font-weight: var(--weight-regular);
+  text-decoration: none;
+}
+.palette-trigger svg {
+  width: 20px;
+  height: 20px;
+}
+.palette-trigger kbd,
+.palette-group,
+.palette-hint {
+  font-family: var(--font-mono), var(--font-reading);
+  font-size: var(--type-small);
+}
+.palette-trigger.d-btn:hover {
+  color: var(--color-secondary);
+  background: var(--color-base-200);
+}
+.palette-trigger.d-btn:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 4px;
+}
+@media (hover: none) {
+  .palette-trigger kbd {
+    display: none;
+  }
+}
+.palette {
+  width: min(560px, calc(100vw - 2 * var(--page-gutter)));
+  max-width: none;
+  margin: 12dvh auto auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-base-content);
+  overflow: visible;
+}
+.palette::backdrop {
+  background: rgb(0 0 0 / 32%);
+}
+.palette-panel {
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: var(--space-2);
+  background: var(--color-base-100);
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 10%), 0 4px 6px -4px rgb(0 0 0 / 10%);
+}
+.palette-input {
+  display: block;
+  width: 100%;
+  padding: var(--space-4);
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink-heading);
+  font-family: var(--font-reading);
+  font-size: var(--type-entry);
+  outline: none;
+}
+.palette-input::placeholder {
+  color: var(--ink-muted);
+}
+.palette-list {
+  max-height: min(360px, 56dvh);
+  margin: 0;
+  padding: var(--space-1);
+  overflow-y: auto;
+  list-style: none;
+}
+.palette-option {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-3);
+  min-height: 40px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--space-1);
+  cursor: pointer;
+}
+.palette-option[aria-selected='true'] {
+  background: var(--color-base-200);
+  color: var(--ink-heading);
+}
+.palette-group,
+.palette-hint {
+  color: var(--ink-muted);
+}
+.palette-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.palette-hint {
+  overflow: hidden;
+  max-width: 220px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.palette-empty {
+  padding: var(--space-3);
+  color: var(--ink-muted);
+}
+@media (max-width: 599px) {
+  .palette-option {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .palette-group,
+  .palette-hint {
+    display: none;
+  }
+}
+
+/* Still navbar */
+.site-header {
+  position: sticky;
+  z-index: 3;
+  inset-block-start: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 52px;
+  margin-bottom: clamp(8px, 2.4vh, 40px);
+  background: var(--color-base-100);
+}
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+.site-nav-link.d-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink-muted);
+  font-size: 16px;
+  text-decoration-color: transparent;
+}
+.site-nav-link.d-link:is(:hover, :focus-visible) {
+  color: var(--color-secondary);
+  text-decoration-color: color-mix(in srgb, var(--color-secondary) 65%, transparent);
+}
+.site-nav-link.d-link[data-active] {
+  color: var(--ink-heading);
+  text-decoration-color: var(--color-secondary);
+}
+.site-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.inner-page {
+  scroll-margin-top: 64px;
+}
+
+/* Homepage sections */
+.intro-bio {
+  max-width: 62ch;
+  margin: clamp(14px, 2.8vh, 28px) 0 0;
+  color: var(--color-base-content);
+  font-size: clamp(15px, 14px + 0.35vw, 17px);
+  line-height: 1.55;
+}
+.intro-bio .marker-link {
+  font-weight: var(--weight-strong);
+}
+.home-section {
+  margin-top: clamp(12px, 2.6vh, 36px);
+}
+.home-section-title {
+  margin: 0 0 clamp(4px, 0.8vh, 8px);
+  font-size: var(--type-entry);
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+.section-link.d-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35em;
+  color: var(--ink-heading);
+  font-weight: var(--weight-strong);
+  text-decoration-color: transparent;
+}
+.section-link.d-link:is(:hover, :focus-visible) {
+  color: var(--color-secondary);
+  text-decoration-color: currentColor;
+}
+.section-link-arrow {
+  display: inline-block;
+  color: var(--ink-muted);
+  transition: transform var(--motion-fast) ease-out;
+}
+.section-link:is(:hover, :focus-visible) .section-link-arrow {
+  transform: translateX(3px);
+}
+.home :is(.project-entry, .thought-entry) + :is(.project-entry, .thought-entry) {
+  margin-top: clamp(6px, 1.1vh, 12px);
+  padding-top: clamp(6px, 1.1vh, 12px);
+}
+.home :is(.project-entry, .thought-entry) h3 {
+  margin: 0;
+  font-size: var(--type-body);
+}
+.home :is(.project-description, .thought-summary) {
+  margin: 0;
+}
+
+/* GitHub icon link */
+.project-heading {
+  justify-content: flex-start;
+  align-items: center;
+}
+.project-heading h3 {
+  min-width: 0;
+}
+.project-github {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--ink-muted);
+  transition:
+    color var(--motion-fast) ease-out,
+    transform var(--motion-fast) ease-out;
+}
+.project-github:is(:hover, :focus-visible) {
+  color: var(--color-secondary);
+  transform: translateY(-1px);
+}
+.project-github::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+.project-preview-toggle {
+  margin-inline-start: auto;
+}
+
+/* The homepage fits one screen and never scrolls */
+:root:has(.portfolio[data-route='home']),
+:root:has(.portfolio[data-route='home']) body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.portfolio[data-route='home'] {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.portfolio[data-route='home'] .site-shell {
+  --shell-top: clamp(8px, 2vh, 24px);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.portfolio[data-route='home'] .page-transition {
+  flex: 1 0 auto;
+}
+.portfolio[data-route='home'] .name {
+  font-size: clamp(40px, min(8vw, 7.4vh), 72px);
+}
+/* Homepage footer: one row of contacts with the webring on the right. */
+.portfolio[data-route='home'] .site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  margin-top: clamp(10px, 2vh, 24px);
+  padding-block: clamp(6px, 1.4vh, 16px);
+}
+.portfolio[data-route='home'] .footer-copyright {
+  display: none;
+}
+.portfolio[data-route='home'] .site-footer > .contact-links {
+  flex: 1;
+  min-width: 0;
+  margin-top: 0;
+}
+.portfolio[data-route='home'] .cs-webring {
+  position: static;
+  order: 2;
+}
+.portfolio[data-route='home'] .back-to-top-slot {
+  display: none;
+}
+@media (max-width: 599px) {
+  .site-nav {
+    gap: var(--space-3);
+  }
+  .site-header {
+    gap: var(--space-2);
+  }
+  .portfolio[data-route='home'] .contact-links :is(a, .contact-email-button) {
+    min-height: 32px;
+  }
+  .portfolio[data-route='home'] .cs-webring {
+    gap: 0;
+  }
+  .home .intro-bio {
+    line-height: 1.5;
+  }
+  .portfolio[data-route='home'] .site-header {
+    margin-bottom: 8px;
+  }
+  .home-section {
+    margin-top: 14px;
+  }
+  .home .thought-summary {
+    display: none;
+  }
+}
+/* Trim secondary lines as the screen gets shorter, so everything still fits. */
+@media (max-height: 820px) {
+  .home .thought-summary {
+    display: none;
+  }
+}
+@media (max-width: 599px) {
+  .home .project-description {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 599px) and (max-height: 740px), (max-width: 359px) {
+  .portfolio[data-route='home'] .name {
+    font-size: 36px;
+  }
+  .portfolio[data-route='home'] .site-shell {
+    --shell-top: 4px;
+  }
+  .portfolio[data-route='home'] .site-header {
+    min-height: 44px;
+    margin-bottom: 4px;
+  }
+  .home .intro-bio {
+    margin-top: 10px;
+  }
+  .home :is(.project-entry, .thought-entry) + :is(.project-entry, .thought-entry) {
+    margin-top: 4px;
+    padding-top: 4px;
+  }
+  .home .intro-bio {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .home .project-description {
+    display: none;
+  }
+  .home-section {
+    margin-top: 14px;
+  }
+}
+/* Too short to fit (landscape phones): fall back to normal scrolling so nothing is cut off. */
+@media (max-height: 559px) {
+  :root:has(.portfolio[data-route='home']),
+  :root:has(.portfolio[data-route='home']) body {
+    height: auto;
+    overflow: visible;
+  }
+  .portfolio[data-route='home'] {
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+  }
+}
+
+.home .intro-bio + .intro-bio {
+  margin-top: 0.6em;
+}
+
+/* Homepage coastline: stippled art plus an animated ASCII layer (CoastScene.tsx).
+   The whole layer blends with the page, so the art's cream sky disappears into the paper. */
+.coast-scene {
+  --coast-opacity: 1;
+  --coast-ink: #3d3a36;
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.coast-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+/* Loads the right-sized file; CoastScene paints it (framed, full strength) into .coast-art. */
+.coast-source {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.coast-scene[data-ready] .coast-art {
+  opacity: var(--coast-opacity);
+}
+.coast-ascii {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .coast-art {
+    transition: opacity 400ms var(--motion-ease);
+  }
+}
+/* Framing (cover on landscape, 170vw-wide bottom-left crop on portrait) lives in CoastScene's placement(). */
+[data-theme='charcoal'] .coast-scene {
+  --coast-ink: #d9d3ca;
+  mix-blend-mode: screen;
+}
+.portfolio[data-route='home'] .site-header {
+  background: transparent;
+}
+[data-theme='charcoal'] .coast-art {
+  filter: invert(1);
+}
+
+/* The homepage footer sits over the cliffs and sea, with no fill behind it,
+   so its links use the heading ink at a heavier weight. */
+.portfolio[data-route='home'] .site-footer {
+  border-top-color: var(--ink-muted);
+}
+.portfolio[data-route='home'] .site-footer :is(.contact-links a, .contact-email-button, .cs-webring) {
+  color: var(--ink-heading);
+  font-weight: var(--weight-strong);
+  text-decoration-color: currentColor;
+}
+/* A tight outline in the page colour around each footer letter, so the links
+   read over the rocks without a fill behind them. */
+.portfolio[data-route='home'] .site-footer {
+  --footer-halo: var(--color-base-100);
+}
+.portfolio[data-route='home'] .site-footer :is(.contact-links a, .contact-email-button.d-btn, .cs-webring a) {
+  text-shadow:
+    1px 0 0 var(--footer-halo), -1px 0 0 var(--footer-halo),
+    0 1px 0 var(--footer-halo), 0 -1px 0 var(--footer-halo),
+    1px 1px 0 var(--footer-halo), -1px -1px 0 var(--footer-halo),
+    1px -1px 0 var(--footer-halo), -1px 1px 0 var(--footer-halo),
+    0 0 3px var(--footer-halo);
+}
+.portfolio[data-route='home'] .site-footer .cs-webring-mark {
+  filter: drop-shadow(1px 0 0 var(--footer-halo)) drop-shadow(-1px 0 0 var(--footer-halo))
+    drop-shadow(0 1px 0 var(--footer-halo)) drop-shadow(0 -1px 0 var(--footer-halo));
+}
+
+/* Nav links turn into their Urdu word on hover and keyboard focus:
+   about → میں, projects → منصوبے, thoughts → خیال. Both words share one grid
+   cell so the link never changes size. */
+.nav-label {
+  display: inline-grid;
+  align-items: center;
+}
+.nav-label > span {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+.nav-english {
+  text-decoration: inherit;
+  text-underline-offset: inherit;
+}
+.nav-urdu {
+  justify-self: center;
+  font-family: 'Noto Nastaliq Urdu', serif;
+  font-size: 1em;
+  line-height: 1;
+  opacity: 0;
+  transform: translateY(6px);
+}
+.site-nav-link:is(:hover, :focus-visible) .nav-english {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+.site-nav-link:is(:hover, :focus-visible) .nav-urdu {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav-label > span {
+    transition:
+      opacity var(--motion-fast) var(--motion-ease),
+      transform 260ms var(--motion-ease);
   }
 }

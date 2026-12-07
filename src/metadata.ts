@@ -5,6 +5,8 @@ export { thoughts };
 export const siteUrl = 'https://abdullahehsan.vercel.app';
 export const pagePaths = [
   '/',
+  '/projects',
+  '/thoughts',
   ...localProjects.map((project) => `/projects/${project.id}`),
   ...thoughts.map((post) => `/thoughts/${post.id}`),
 ];
@@ -38,6 +40,15 @@ export function pageMetadata(path: string) {
       title: 'Abdullah Ehsan | Computer Science at University of Waterloo',
       description:
         'Abdullah Ehsan studies computer science at the University of Waterloo. Explore his software projects, work on AI agents and retrieval systems, and personal essays.',
+    },
+    '/projects': {
+      title: 'Projects | Abdullah Ehsan',
+      description:
+        'Software projects by Abdullah Ehsan: a GPT-2 inference engine in Racket, enzyme kinetics fitting, and a Scrabble solver.',
+    },
+    '/thoughts': {
+      title: 'Thoughts | Abdullah Ehsan',
+      description: 'Short personal essays by Abdullah Ehsan, University of Waterloo computer science student.',
     },
   };
   const metadataLabels: Record<string, string> = {
@@ -74,7 +85,7 @@ export function pageStructuredData(path: string) {
       ? []
       : [
           { '@type': 'ListItem', position: 1, name: profile.name, item: `${siteUrl}/` },
-          { '@type': 'ListItem', position: 2, name: section, item: `${siteUrl}/#${section}` },
+          { '@type': 'ListItem', position: 2, name: section, item: `${siteUrl}/${section}` },
           ...(path.split('/').length > 2
             ? [
                 {

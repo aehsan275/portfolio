@@ -2,7 +2,7 @@
 
 ## Direction
 
-A handcrafted, minimal, warm personal homepage. The desktop composition is two columns: centered identity on the left, a short labeled overview on the right, separated by a fine rule. Experience leads in reading order without giving the company name an oversized heading. Project links remain on the right. No cards, project images, skyline, celestial scene, game, chapter scrolling, or large navigation bar.
+A handcrafted, minimal, warm personal homepage. The desktop composition is two columns: centered identity on the left, a short labeled overview on the right, separated by a fine rule. Experience leads in reading order without giving the company name an oversized heading. Project links remain on the right. No cards, skyline, celestial scene, game, chapter scrolling, or large navigation bar. Project images appear only as hover or tap previews.
 
 ## Color and material
 
@@ -20,7 +20,7 @@ Both themes share the same layout, type, glyph lattice, and seeded motif descrip
 
 ## Typography and hierarchy
 
-Self-hosted Literata gives the name and linked names their character; Manrope handles descriptions and group labels. Noto Nastaliq Urdu supports the alternating name. Only Abdullah’s name is display-sized. Nexaquanta, Waterloo, and project names use the shared 24px serif summary-link style. Body text remains at least 16px; project descriptors use the same 16px body size; navigation and all footer contacts use 17px serif type. Links have fine brick-red underlines, clear hover feedback, and visible keyboard outlines.
+Self-hosted Inter is the single reading face for the name, headings, links and body; Geist Mono handles small technical labels (the dot lattice, equations, command-menu groups and shortcuts). Noto Nastaliq Urdu supports the alternating name. New UI reuses these three faces through `--font-reading`, `--font-mono` and the Nastaliq family; no other fonts are loaded. Only Abdullah’s name is display-sized. Nexaquanta, Waterloo, and project names use the shared 24px serif summary-link style. Body text remains at least 16px; project descriptors use the same 16px body size; navigation and all footer contacts use 17px serif type. Links have fine brick-red underlines, clear hover feedback, and visible keyboard outlines.
 
 ## Layout
 
@@ -30,7 +30,48 @@ Spacing follows content, without viewport-height sections or a fixed footer. Mai
 
 ## Motion
 
-The name crossfades between English and Urdu over 12 seconds with stable dimensions. Its accessible identity remains Abdullah Ehsan. Reduced motion keeps the English name static.
+The name swaps between English and Urdu every 6 seconds (opacity plus a 6px rise, 180ms ease-out) and on click, tap or Enter. It only cycles while on screen and while the tab is visible, keeps a stable height, and can be dragged and flung; it springs back to place. Its accessible identity remains Abdullah Ehsan. Reduced motion keeps the English name static and disables dragging.
+
+## One-screen homepage and navbar
+
+A still navbar sits at the top of every page: about, projects and thoughts as 16px Inter text links (muted, with the active section in heading ink and a brick underline; child pages highlight their section), with the command-menu button and theme toggle on the right. It is sticky with the page background, so inner pages scroll beneath it.
+
+The homepage is a flex column exactly one viewport tall with page overflow hidden: navbar, name, bio paragraph, two featured projects, two featured thoughts, then a one-row footer (contacts left, webring right, no copyright line). Section headings (“projects →”, “thoughts →”) link to /projects and /thoughts. Project rows show the title, a GitHub mark icon (Primer Octicons, MIT) in place of the word “github”, and the one-liner; the full index pages add the tech line. Spacing uses viewport-height clamps; below 820px tall the thought one-liners hide, on phones project one-liners truncate to one line, and on phones shorter than 740px they hide and type tightens. Below 560px tall the page scrolls normally rather than cutting content off. Verified to fit at 1440×900, 1280×720, 375×812 and 375×667.
+
+## Homepage coastline
+
+The homepage sits on a stippled coastline: cliffs and a pine bottom-left, and the sea along the bottom. It's drawn by `CoastScene` (homepage only).
+
+**The art**
+- **Files:** `public/coast/coast-1000.jpg` (grayscale, 132 KB) and `coast-2000.webp` (the original, 481 KB), picked by `srcset`.
+- **Painting:** it's painted into a canvas at full strength, with no fade around text.
+- **Blending:**
+  - Light mode multiplies with the paper, so the art's cream sky vanishes.
+  - Dark mode inverts it and screens it, which gives a moonlit look.
+- **Framing:** cover, anchored bottom-left, on landscape screens. On portrait screens it's a 170vw-wide crop anchored bottom-left, so the pine sits under the lists. That logic is `placement()` in `CoastScene.tsx`.
+
+**The ASCII layer**
+- **Grid:** the same 8×10 grid and Geist Mono as the dot background, in `--coast-ink`, at about 12 fps.
+- **Sea:** the drawn water itself ripples (thin strips slide on a travelling swell, stronger near the shore), plus rolling bands of `. - ~ = ≈`, denser where the water is darker.
+- **Pine canopy:** gusts flicker and shift `* % # &` glyphs.
+- **Haze band:** twinkles.
+- **Mist:** motes drift right and are pushed away from the cursor. Waves also swell under the cursor.
+- **Reveal:** it sweeps in left to right over about 900ms.
+- **Text:** nothing is drawn under text.
+- **Pausing:** the loop pauses when the tab is hidden. With reduced motion it renders a single still frame.
+
+## Playful homepage
+
+Guided by ibelick/skills (baseline-ui, fixing-motion-performance, improve-ui). Interaction uses `motion/react`; everything animates only transform and opacity, interaction feedback stays at or under 200ms with ease-out, and `MotionConfig reducedMotion="user"` honours reduced motion.
+
+- The homepage is the name, studying/previously, projects and thoughts. Contacts live only in the shared footer.
+- Organization marks wiggle once (rotate and scale) on hover, focus or tap.
+- Project titles press down slightly on tap. On fine pointers a single 240px preview card follows the cursor with a spring and fades in over 150ms; on touch a chevron expands an inline preview. mm kinetics previews its first figure.
+- Thought titles reveal an arrow and the muted summary darkens on hover or focus; on touch the arrow is always visible.
+- A ⌘K / Ctrl-K or `/` command menu (also a search button beside the theme toggle) jumps to projects and thoughts, copies the email, opens profiles and switches theme. It is built on the native `<dialog>` with a combobox and listbox.
+- Route changes fade in with a 4px rise over 160ms; the first load does not animate.
+
+Deliberate deviations from baseline-ui: the site keeps its own CSS classes and tokens instead of `cn`/`clsx`/`tailwind-merge`, and the command menu uses the native dialog already used by the image viewer instead of adding Radix or Base UI.
 
 Desktop pointer movement darkens fixed cells along its recent path with colons, pluses, and stars. The bounded trail fades within 900ms, restoring the cached dots and tilework. Reading-region proximity smoothly reduces decorative glyph opacity. One demand-driven loop renders at most 30fps and stops entirely once the trail settles. There are no continuous idle frames, per-frame layout reads, or React state updates. Reading bounds and the cache refresh on layout changes and scroll.
 
@@ -68,7 +109,7 @@ Sparse randomized ornament update: replace repeating rows/columns with seeded sc
 
 Motif fit rule: shrink each motif to its available margin before placement, reserving 20px on the content side. Interior motifs remain fully inside the page. Deliberately cropped motifs are centered exactly on the left or right page edge so the cut is halfway. All motifs clear the top and bottom page boundaries. Since motifs now sit entirely outside the content column, their outlines retain uniform opacity instead of partially fading against text; cursor-trail reading fades are unchanged.
 
-Selected banner: mockup 5, Mughal album margins, implemented without flowers. Interlaced geometric knots replace the floral corner elements; the open center, dotted gold rule, center lozenge, 48px height, and shared header alignment are retained.
+The top banner (geometric knots and dotted gold rule) has been removed; the navbar is the first thing on every page.
 
 The banner’s dotted rule is drawn over the cached ASCII dots in the same canvas. Larger gold circles share the actual glyph ink centroids on the device-pixel lattice, computed from the dot stamp at each zoom density. This replaces the independent SVG dash pattern, keeping the header row aligned with the background on desktop and mobile. Geometric SVG corners and the central lozenge remain above the canvas.
 
